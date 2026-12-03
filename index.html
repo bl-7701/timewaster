@@ -1,43 +1,57 @@
 <!doctype html>
-<html class="no-js" lang="">
-
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+  <meta name="description" content="The towel race: claim six loungers before the other holidaymakers beat you to them.">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Poolside | The towel race</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/custom.css">
-  <meta name="description" content="">
-
-  <meta property="og:title" content="">
-  <meta property="og:type" content="">
-  <meta property="og:url" content="">
-  <meta property="og:image" content="">
-  <meta property="og:image:alt" content="">
-
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.png">
-
-  <link rel="manifest" href="site.webmanifest">
-  <meta name="theme-color" content="#fafafa">
+  <link rel="icon" href="favicon.ico" sizes="any">
 </head>
-
 <body>
-      <header>
-        <h1>
-          We and our 10 000 partners care about your privacy!
-        </h1>
-      </header>
-      <main id="checkgrid">
-
-      </main>
-      <template id="cell">
-        <label>
-          <input type="checkbox" checked/>
-        </label>
-      </template>
-      <script type="module" src="js/app.js"></script>
+  <main class="page">
+    <header class="site-header">
+      <a class="brand" href="index.html">POOL<span>SIDE</span></a>
+      <span class="header-note">36 LOUNGERS · 6 HOLIDAYMAKERS · 1 POOL</span>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">THE TOWEL RACE</p>
+      <h1>The sun won't wait.<br><em>Claim your spot.</em></h1>
+      <p>You are the orange holidaymaker. Click a free lounger to walk over.<br>Place your six towels before your neighbours beat you to it.</p>
+    </section>
+    <section class="game-panel" aria-label="Pool game">
+      <div class="toolbar">
+        <div class="stats">
+          <span>Round <strong id="round">1</strong></span>
+          <span>Available <strong id="available">36 / 36</strong></span>
+          <span>Your towels <strong id="towels">0 / 6</strong></span>
+        </div>
+        <div class="controls">
+          <button id="start" type="button">Start</button>
+          <button id="breakfast" type="button" disabled>Breakfast</button>
+        </div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Loading company logos...</p>
+      <div class="scene-scroll">
+        <div id="scene" class="scene">
+          <canvas id="pool-canvas" width="1200" height="780" aria-hidden="true"></canvas>
+          <div id="beds" class="beds" role="group" aria-label="36 loungers; click an eligible free lounger to walk over"></div>
+          <canvas id="speech-canvas" width="1200" height="780" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <div id="players" class="players" aria-label="Towels per player"></div>
+    </section>
+    <section class="instructions" aria-label="Game rules">
+      <p><strong>01 / Click &amp; walk</strong> Clicking does not reserve a lounger. The first to arrive places their towel. Neighbouring beds on the same side cannot have the same company's towels, and each company can place at most two towels per pool side. Faded beds are not eligible for you. On small screens, swipe sideways to see all the loungers.</p>
+      <p><strong>02 / Breakfast time</strong> Breakfast becomes available once you have placed six towels. Opponents head to the Breakfast Bistro automatically after their sixth towel; the others keep claiming loungers while you eat.</p>
+      <p><strong>03 / No towel reservations!</strong> All 36 loungers claimed and you are at breakfast? After a five-second pause, the poolmaster throws every towel into the pool and says "Everything unclaimed!" for five seconds before a new round begins. If nobody has a legal move left, everyone heads to breakfast and the same cleanup happens, even with empty loungers.</p>
+    </section>
+    <footer>A playful take on the race for a poolside lounger. Company names and logos belong to their respective owners and are used for identification only. No affiliation or endorsement.</footer>
+    <noscript>Enable JavaScript to play the towel race.</noscript>
+  </main>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
 </body>
-
 </html>

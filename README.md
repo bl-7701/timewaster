@@ -1,0 +1,45 @@
+# Poolside: the towel race
+
+A static browser game with no dependencies, build step or backend. Open `index.html` directly in a modern browser.
+
+## How to play
+
+- Press **Start** and click a free lounger. Your character walks around the pool and only claims the lounger on arrival.
+- Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Each player has six towels. Yours are white with the orange Bjorn Lunden logo; each opponent has a distinct towel colour.
+- After placing their sixth towel, opponents automatically walk to their own seat in the Breakfast Bistro. The dining room has a buffet and set tables; the player overview shows who is heading to breakfast or dining.
+- Whoever arrives first wins the lounger. Choose another one if you are too late. Placed towels cannot be removed by players.
+- Adjacent beds (the immediately previous and next bed along the same side, excluding corners) cannot have towels from the same company. Each company may place at most two towels on each pool side. Both rules apply to all players, including at arrival; invalid targets are cancelled. Faded beds are ineligible for you, and clicking one explains why.
+- After placing six towels, click **Breakfast**. Once all 36 loungers are claimed and Breakfast has been used, a five-second countdown precedes the poolmaster's arrival. The poolmaster removes every towel and throws it into the pool. A new round starts automatically with a new layout.
+- There are 36 towels for 36 loungers. If the placement rules leave no legal moves for any player, everyone automatically heads to the dining room, even with fewer than six towels placed. After the same five-second pause, the poolmaster collects all placed towels (leaving empty beds alone), and a fresh round starts automatically. No retry is required.
+- On small screens, scroll the pool horizontally. Loungers can also be reached using Tab and activated with Enter or Space.
+
+The pool illustration and animations are drawn locally using Canvas. All logos are bundled locally, including on carried, placed and thrown towels. The game waits for the logos to load and displays an error if an asset is unavailable. Game state lasts only while the page remains open.
+
+Once the last thrown towel lands in the pool, the poolmaster displays a speech balloon saying **Everything unclaimed!** for five seconds before the next round starts. This also applies to blocked rounds.
+
+## Logo sources
+
+Company names and logos belong to their respective owners. Their use identifies the players and does not imply affiliation or endorsement. These assets are not covered by this project's code licence.
+
+| Company | Official source | Local asset |
+| --- | --- | --- |
+| Bjorn Lunden | [Official bear-face logo](https://bjornlunden.com/wp-content/uploads/blg-logo-white-nose-2.svg) | `img/logos/bjorn-lunden.svg` |
+| Fortnox | [Website wordmark](https://www.fortnox.se/images/fortnox-text-logo-white-svg.svg) | `img/logos/fortnox.svg` |
+| Visma | [Official website, inline navigation logo](https://www.visma.com) | `img/logos/visma.svg` |
+| Exact | [Official website, inline navigation logo](https://www.exact.com/nl) | `img/logos/exact.svg` |
+| SnelStart | [Website logo](https://www.snelstart.nl/hubfs/2024/image/Logo.svg) | `img/logos/snelstart.svg` |
+| AFAS | [Website logo](https://www.afas.nl/cx/KPHeader/01dd6e50c61f20cb/afas%20logo%20website.png) | `img/logos/afas.png` |
+
+The Bjorn Lunden bear face is recoloured orange to match the requested white-and-orange towel; its white muzzle and black nose are preserved. The inline Visma and Exact vectors have explicit brand-red fills so they render independently of their websites' stylesheets. Logo proportions are preserved; white or dark-green backplates provide contrast on coloured towels.
+
+## GitHub Pages
+
+Publish the files in the repository. Under **Settings > Pages > Build and deployment**, choose **Deploy from a branch**, select the desired branch and **/(root)**, and save. All asset references are relative, so the game also works under a GitHub Pages project path.
+
+## Tests
+
+With Node.js:
+
+```text
+node --test js/game.test.cjs
+```
