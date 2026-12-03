@@ -92,30 +92,31 @@
       this.staff = null;
       this.throws = [];
       this.finishTimer = 0;
+      this.cleanupDelay = 0;
       this.beds = [];
       const jitter = (amount) => (this.random() - .5) * amount;
-      const add = (x, y, angle, approach) => this.beds.push({
-        id: this.beds.length, x, y, angle, approach, owner: null
+      const add = (x, y, angle, approach, side) => this.beds.push({
+        id: this.beds.length, x, y, angle, approach, side, owner: null
       });
-      for (let i = 0; i < 11; i++) {
-        const x = 170 + i * 86 + jitter(20);
+      for (let i = 0; i < 12; i++) {
+        const x = 170 + i * 78 + jitter(20);
         const y = 125 + jitter(28);
-        add(x, y, jitter(.2), { x, y: y + 58 });
+        add(x, y, jitter(.2), { x, y: y + 58 }, 'top');
       }
       for (let i = 0; i < 11; i++) {
         const x = 170 + i * 86 + jitter(20);
         const y = 655 + jitter(28);
-        add(x, y, Math.PI + jitter(.2), { x, y: y - 58 });
+        add(x, y, Math.PI + jitter(.2), { x, y: y - 58 }, 'bottom');
       }
       for (let i = 0; i < 6; i++) {
         const x = 160 + jitter(24);
         const y = 255 + i * 54 + jitter(6);
-        add(x, y, -Math.PI / 2 + jitter(.1), { x: x + 58, y });
+        add(x, y, -Math.PI / 2 + jitter(.1), { x: x + 58, y }, 'left');
       }
       for (let i = 0; i < 7; i++) {
         const x = 1040 + jitter(24);
         const y = 230 + i * 52 + jitter(6);
-        add(x, y, Math.PI / 2 + jitter(.1), { x: x - 58, y });
+        add(x, y, Math.PI / 2 + jitter(.1), { x: x - 58, y }, 'right');
       }
       this.players = BRANDS.map((brand, id) => ({
         id, brand, x: 350 + id * 90, y: 720, placed: 0,
@@ -130,6 +131,23 @@
       return this.beds.filter((bed) => bed.owner === null);
     }
 
+    claimReason(player, bed) {
+      if (!bed) return 'Choose an existing lounger.';
+      if (bed.owner !== null) return 'This lounger is already claimed. Choose a free one.';
+      if (player.placed >= 6) return 'You have placed all six towels.';
+      if (this.beds.some((other) => other.side === bed.side && Math.abs(other.id - bed.id) === 1 && other.owner === player.id)) {
+        return 'Adjacent loungers on the same side cannot have towels from the same company. Choose another lounger.';
+      }
+      if (this.beds.filter((other) => other.side === bed.side && other.owner === player.id).length >= 2) {
+        return 'Only two towels per company are allowed on each pool side. Choose a different side.';
+      }
+      return null;
+    }
+
+    legalBeds(player) {
+      return this.available.filter((bed) => this.claimReason(player, bed) === null);
+    }
+
     start() {
       if (this.phase === 'lost') this.reset(false);
       if (this.phase !== 'ready') return false;
@@ -142,8 +160,9 @@
       const bed = this.beds[id];
       const player = this.players[0];
       if (this.phase !== 'playing' || player.placed === 6) return false;
-      if (!bed || bed.owner !== null) {
-        this.message = 'This lounger is already claimed. Choose a free one.';
+      const reason = this.claimReason(player, bed);
+      if (reason) {
+        this.message = reason;
         return false;
       }
       player.target = id;
@@ -165,6 +184,14 @@
       player.dining = true;
       player.target = null;
       player.path = [...route(player, DINING_ROOM.entrance), { ...DINING_ROOM.seats[player.id] }];
+    }
+
+    beginCleanup(message) {
+      this.phase = 'cleanup-wait';
+      this.cleanupDelay = 5;
+      this.breakfast = true;
+      this.players.filter((player) => !player.dining).forEach((player) => this.headToDiningRoom(player));
+      this.message = `${message} The attendant will collect the towels in 5 seconds.`;
     }
 
     move(actor, dt) {
@@ -194,22 +221,36 @@
         this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
         return;
       }
+      if (this.phase === 'cleanup-wait') {
+        this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
+        this.cleanupDelay = Math.max(0, this.cleanupDelay - dt);
+        this.message = `The attendant will collect the towels in ${Math.ceil(this.cleanupDelay)} seconds.`;
+        if (this.cleanupDelay === 0) {
+          this.phase = 'cleaning';
+          this.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
+          this.message = `No reserving loungers with towels! The pool attendant is collecting ${this.beds.length - this.available.length} towels.`;
+        }
+        return;
+      }
       if (this.phase === 'cleaning') {
         this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
         this.clean(dt);
         return;
       }
       for (const player of this.players) {
-        if (player.target !== null && this.beds[player.target].owner !== null) {
+        if (player.target !== null && this.claimReason(player, this.beds[player.target])) {
+          const bed = this.beds[player.target];
+          const reason = this.claimReason(player, bed);
           player.target = null;
           player.path = [];
           player.wait = .5 + this.random();
-          if (player.id === 0) this.message = 'Too late! Someone else reached the lounger first. Choose another free one.';
+          if (player.id === 0) this.message = bed.owner !== null
+            ? 'Too late! Someone else reached the lounger first. Choose another free one.' : reason;
         }
         if (player.id !== 0 && player.target === null && player.placed < 6) {
           player.wait -= dt;
-          if (player.wait <= 0 && this.available.length) {
-            const free = this.available;
+          const free = this.legalBeds(player);
+          if (player.wait <= 0 && free.length) {
             const bed = free[Math.floor(this.random() * free.length)];
             player.target = bed.id;
             player.path = route(player, bed.approach);
@@ -230,14 +271,16 @@
         this.move(player, dt);
         if (player.target !== null && player.path.length === 0) {
           const bed = this.beds[player.target];
-          if (bed.owner === null) {
+          const reason = this.claimReason(player, bed);
+          if (reason === null) {
             bed.owner = player.id;
             player.placed++;
             if (player.id === 0) this.message = player.placed === 6
               ? 'Six towels placed! Click Breakfast to head to breakfast.'
               : `Lounger ${bed.id + 1} is yours! Choose your next one (${player.placed}/6).`;
           } else if (player.id === 0) {
-            this.message = 'Too late! Someone else reached the lounger first. Choose another free one.';
+            this.message = bed.owner !== null
+              ? 'Too late! Someone else reached the lounger first. Choose another free one.' : reason;
           }
           player.target = null;
           player.wait = 1.5 + this.random() * 3;
@@ -246,17 +289,14 @@
       }
       if (this.available.length === 0) {
         if (this.players[0].placed < 6) {
-          this.phase = 'lost';
-          this.players.filter((player) => !player.dining).forEach((player) => { player.path = []; player.walking = false; });
-          this.message = `All loungers are claimed. You placed ${this.players[0].placed}/6 towels. Round lost! Try again.`;
+          this.beginCleanup('All loungers are claimed. Everyone is heading to breakfast.');
         } else if (this.breakfast) {
-          this.phase = 'cleaning';
-          this.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
-          this.players.filter((player) => !player.dining).forEach((player) => { player.path = []; player.walking = false; });
-          this.message = 'No reserving loungers with towels! The pool attendant is clearing all 35 loungers.';
+          this.beginCleanup('All loungers are claimed.');
         } else {
           this.message = 'All loungers are claimed and your six towels are in place. Click Breakfast!';
         }
+      } else if (!this.players.some((player) => this.legalBeds(player).length > 0)) {
+        this.beginCleanup('No legal moves remain. Everyone is heading to breakfast.');
       }
     }
 

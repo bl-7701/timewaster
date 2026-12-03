@@ -17,6 +17,11 @@ function isolate(game) {
   game.players.slice(1).forEach((player) => { player.wait = 100000; });
 }
 
+function fillDeck(game) {
+  game.beds.forEach((bed) => { bed.owner = bed.id % 6; });
+  game.players.forEach((player) => { player.placed = 6; });
+}
+
 function bedCorners(bed) {
   return [[-21, -32], [21, -32], [21, 32], [-21, 32]].map(([x, y]) => ({
     x: bed.x + x * Math.cos(bed.angle) - y * Math.sin(bed.angle),
@@ -36,10 +41,11 @@ function overlap(a, b) {
   return true;
 }
 
-test('35 randomized non-overlapping beds, six players and distinct towel brands', () => {
+test('36 randomized non-overlapping beds, six players and distinct towel brands', () => {
   const first = new PoolGame(seededRandom(1));
   const second = new PoolGame(seededRandom(2));
-  assert.equal(first.beds.length, 35);
+  assert.equal(first.beds.length, 36);
+  assert.deepEqual(['top', 'bottom', 'left', 'right'].map((side) => first.beds.filter((bed) => bed.side === side).length), [12, 11, 6, 7]);
   assert.equal(first.players.length, 6);
   assert.ok(first.players.every((player) => player.x > DINING_ROOM.x + DINING_ROOM.width));
   assert.equal(new Set(BRANDS.map((brand) => brand.towel)).size, 6);
@@ -82,18 +88,18 @@ test('Start gates play; clicking walks without reserving; six claims unlock Brea
   assert.equal(game.select(0), false);
   assert.equal(game.goBreakfast(), false);
   advance(game, 20);
-  assert.equal(game.available.length, 35);
+  assert.equal(game.available.length, 36);
   game.start();
   isolate(game);
   assert.equal(game.start(), false);
-  for (let id = 0; id < 6; id++) {
+  for (const [index, id] of [0, 2, 12, 14, 23, 25].entries()) {
     assert.equal(game.select(id), true);
     assert.equal(game.beds[id].owner, null);
     assert.ok(game.players[0].path.length > 0);
     advance(game, 20);
     assert.equal(game.beds[id].owner, 0);
-    assert.equal(game.players[0].placed, id + 1);
-    if (id < 5) assert.equal(game.goBreakfast(), false);
+    assert.equal(game.players[0].placed, index + 1);
+    if (index < 5) assert.equal(game.goBreakfast(), false);
   }
   assert.equal(game.select(6), false);
   assert.equal(game.goBreakfast(), true);
@@ -138,53 +144,89 @@ test('a target claimed during the walk cancels the walk and requests another bed
   assert.match(game.message, /Choose another/);
 });
 
-test('five rivals autonomously walk, claim no more than six, and leave a losing round retryable', () => {
+test('rivals obey placement rules, dine when finished, and a blocked round automatically clears and restarts', () => {
   const game = new PoolGame(seededRandom(8));
   game.start();
   advance(game, 250);
-  assert.equal(game.available.length, 5);
-  assert.ok(game.players.slice(1).every((player) => player.placed === 6));
-  for (const player of game.players.slice(1)) {
+  assert.ok(game.players.every((player) => player.placed <= 6));
+  for (const bed of game.beds.filter((bed) => bed.owner !== null)) {
+    assert.ok(!game.beds.some((other) => other.side === bed.side && Math.abs(other.id - bed.id) === 1 && other.owner === bed.owner));
+    assert.ok(game.beds.filter((other) => other.side === bed.side && other.owner === bed.owner).length <= 2);
+  }
+  for (const player of game.players.slice(1).filter((player) => player.placed === 6)) {
     assert.equal(player.dining, true);
     assert.equal(player.target, null);
     assert.equal(player.path.length, 0);
     assert.equal(player.x, DINING_ROOM.seats[player.id].x);
     assert.equal(player.y, DINING_ROOM.seats[player.id].y);
   }
-  for (const bed of [...game.available]) {
+  let attempts = 0;
+  while (game.phase === 'playing' && attempts++ < 36 && game.legalBeds(game.players[0]).length) {
+    const bed = game.legalBeds(game.players[0])[0];
     game.select(bed.id);
     advance(game, 15);
   }
-  assert.equal(game.players[0].placed, 5);
-  assert.equal(game.phase, 'lost');
-  assert.equal(game.goBreakfast(), false);
+  // A legal layout leaves Exact with five towels and no eligible bed for its sixth.
+  const owners = [0, 4, 0, 3, 1, 2, 5, 3, null, 2, 1, 5, 0, 5, 0, 3, 4, 1, 2, 3, 5, 2, 1, 0, 4, 0, 2, 4, 2, 1, 4, 3, 4, 5, 1, 5];
+  game.beds.forEach((bed, id) => { bed.owner = owners[id]; });
+  game.players.forEach((player) => {
+    player.placed = owners.filter((owner) => owner === player.id).length;
+    player.target = null;
+    player.path = [];
+  });
+  game.phase = 'playing';
+  game.staff = null;
+  game.throws = [];
+  game.update(0);
+  assert.equal(game.phase, 'cleanup-wait');
+  assert.match(game.message, /No legal moves/);
+  assert.equal(game.breakfast, true);
+  assert.ok(game.players.every((player) => player.dining));
+  assert.equal(game.players[3].placed, 5);
+  assert.equal(game.available.length, 1);
+  assert.equal(game.start(), false);
+  game.update(4.5);
   assert.equal(game.staff, null);
-  assert.equal(game.start(), true);
+  assert.equal(game.throws.length, 0);
+  game.update(.5);
+  assert.equal(game.phase, 'cleaning');
+  let steps = 0;
+  while (game.throws.length < 35 && steps++ < 5000) game.update(.05);
+  assert.equal(game.throws.length, 35);
+  assert.equal(game.available.length, 36);
+  assert.equal(game.round, 1);
+  advance(game, 5);
+  assert.equal(game.round, 2);
   assert.equal(game.phase, 'playing');
-  assert.equal(game.available.length, 35);
   assert.ok(game.players.every((player) => player.placed === 0));
   assert.ok(game.players.every((player) => !player.dining));
 });
 
-test('full deck waits for Breakfast; staff throws all 35 towels then starts a fresh round', () => {
+test('full deck waits for Breakfast and exactly five seconds before collecting all 36 towels', () => {
   const game = new PoolGame(seededRandom(10));
   game.start();
-  // A legal full deck: the human and four rivals have six, the last rival has five.
-  game.beds.forEach((bed, id) => { bed.owner = Math.floor(id / 6); });
-  game.players.forEach((player, id) => { player.placed = id === 5 ? 5 : 6; });
+  fillDeck(game);
   game.update(.05);
   assert.equal(game.phase, 'playing');
   assert.equal(game.staff, null);
   game.goBreakfast();
-  game.update(.05);
+  game.update(0);
+  assert.equal(game.phase, 'cleanup-wait');
+  game.update(4.5);
+  assert.equal(game.phase, 'cleanup-wait');
+  assert.equal(game.staff, null);
+  assert.equal(game.throws.length, 0);
+  assert.equal(game.available.length, 0);
+  game.update(.5);
   assert.equal(game.phase, 'cleaning');
+  assert.equal(game.throws.length, 0);
   let steps = 0;
-  while (game.throws.length < 35 && steps++ < 5000) {
+  while (game.throws.length < 36 && steps++ < 5000) {
     game.update(.05);
     assert.equal(game.phase, 'cleaning');
   }
-  assert.equal(game.throws.length, 35);
-  assert.equal(game.available.length, 35);
+  assert.equal(game.throws.length, 36);
+  assert.equal(game.available.length, 36);
   assert.equal(game.round, 1);
   assert.ok(game.throws.every((towel) => towel.endX >= 390 && towel.endX <= 810 && towel.endY >= 280 && towel.endY <= 500));
   advance(game, 5);
@@ -199,7 +241,7 @@ test('full deck waits for Breakfast; staff throws all 35 towels then starts a fr
 test('AI keeps claiming while the human is at Breakfast', () => {
   const game = new PoolGame(seededRandom(12));
   game.start();
-  for (let i = 0; i < 6; i++) game.beds[i].owner = 0;
+  for (const id of [0, 2, 12, 14, 23, 25]) game.beds[id].owner = 0;
   game.players[0].placed = 6;
   game.goBreakfast();
   advance(game, 10);
@@ -212,8 +254,8 @@ test('sixth rival claim routes to a unique dining seat, never claims again, and 
   game.start();
   isolate(game);
   const rival = game.players[1];
-  const bed = game.beds[5];
-  game.beds.slice(0, 5).forEach((item) => { item.owner = 1; });
+  const bed = game.beds[26];
+  for (const id of [1, 3, 13, 15, 24]) game.beds[id].owner = 1;
   Object.assign(rival, { placed: 5, x: bed.approach.x, y: bed.approach.y, target: bed.id, path: [] });
   game.update(.05);
   assert.equal(rival.placed, 6);
@@ -226,7 +268,7 @@ test('sixth rival claim routes to a unique dining seat, never claims again, and 
     previous = point;
   }
   game.phase = 'cleaning';
-  game.beds.slice(6).forEach((item, index) => { item.owner = index < 6 ? 0 : 2 + Math.floor((index - 6) / 6); });
+  game.beds.filter((item) => item.owner === null).forEach((item) => { item.owner = item.id % 6; });
   game.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
   advance(game, 20);
   assert.equal(rival.x, DINING_ROOM.seats[1].x);
@@ -256,4 +298,57 @@ test('human still needs Breakfast; diners finish walking after a loss', () => {
   assert.equal(game.players[1].y, DINING_ROOM.seats[1].y);
   game.start();
   assert.ok(game.players.every((player) => !player.dining));
+});
+
+test('neighbours on the same side are forbidden, but corners are not adjacent', () => {
+  const game = new PoolGame(seededRandom(18));
+  game.start();
+  isolate(game);
+  game.beds[11].owner = 0;
+  game.players[0].placed = 1;
+  assert.equal(game.select(10), false);
+  assert.match(game.message, /Adjacent/);
+  assert.equal(game.select(12), true);
+  assert.equal(game.claimReason(game.players[0], game.beds[9]), null);
+});
+
+test('third towel on a side is forbidden for all players; another side remains legal', () => {
+  for (let playerId = 0; playerId < 6; playerId++) {
+    const game = new PoolGame(seededRandom(20));
+    const player = game.players[playerId];
+    for (const id of [0, 2]) game.beds[id].owner = playerId;
+    player.placed = 2;
+    assert.match(game.claimReason(player, game.beds[4]), /Only two/);
+    assert.ok(!game.legalBeds(player).some((bed) => bed.side === 'top'));
+    assert.equal(game.claimReason(player, game.beds[12]), null);
+  }
+});
+
+test('arrival rechecks adjacency and side limits when claims change during a walk', () => {
+  for (const rule of ['adjacency', 'limit']) {
+    const game = new PoolGame(seededRandom(22));
+    game.start();
+    isolate(game);
+    const human = game.players[0];
+    game.select(4);
+    for (const id of rule === 'adjacency' ? [3] : [0, 2]) game.beds[id].owner = 0;
+    human.placed = rule === 'adjacency' ? 1 : 2;
+    Object.assign(human, { x: game.beds[4].approach.x, y: game.beds[4].approach.y, path: [] });
+    game.update(.05);
+    assert.equal(game.beds[4].owner, null);
+    assert.equal(human.target, null);
+    assert.match(game.message, rule === 'adjacency' ? /Adjacent/ : /Only two/);
+  }
+});
+
+test('a legal full deck is achievable with six towels per company', () => {
+  const game = new PoolGame(seededRandom(24));
+  for (const bed of game.beds) {
+    const player = game.players[bed.id % 6];
+    assert.equal(game.claimReason(player, bed), null);
+    bed.owner = player.id;
+    player.placed++;
+  }
+  assert.equal(game.available.length, 0);
+  assert.ok(game.players.every((player) => player.placed === 6));
 });

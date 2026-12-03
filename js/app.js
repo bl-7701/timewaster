@@ -55,7 +55,7 @@
   function syncUI() {
     if (layout !== game.beds) createUI();
     document.getElementById('round').textContent = game.round;
-    document.getElementById('available').textContent = `${game.available.length} / 35`;
+    document.getElementById('available').textContent = `${game.available.length} / ${game.beds.length}`;
     document.getElementById('towels').textContent = `${game.players[0].placed} / 6`;
     if (status.textContent !== game.message) status.textContent = game.message;
     start.disabled = !['ready', 'lost'].includes(game.phase);
@@ -68,9 +68,12 @@
     game.beds.forEach((bed, id) => {
       const button = bedButtons[id];
       button.disabled = game.phase !== 'playing' || game.players[0].placed === 6 || bed.owner !== null;
+      const reason = game.claimReason(game.players[0], bed);
+      button.classList.toggle('restricted', bed.owner === null && reason !== null && game.players[0].placed < 6);
+      button.title = reason || 'Click to walk to this lounger.';
       button.classList.toggle('target', game.players[0].target === id);
       const owner = bed.owner === null ? null : game.players[bed.owner].brand;
-      button.setAttribute('aria-label', `Lounger ${id + 1}: ${owner ? `claimed by ${owner.name}` : 'available'}${game.players[0].target === id ? ', you are walking here' : ''}`);
+      button.setAttribute('aria-label', `Lounger ${id + 1}, ${bed.side} side: ${owner ? `claimed by ${owner.name}` : reason || 'available'}${game.players[0].target === id ? ', you are walking here' : ''}`);
       if (button.dataset.owner !== String(bed.owner)) {
         button.dataset.owner = String(bed.owner);
         button.querySelector('.towel')?.remove();
