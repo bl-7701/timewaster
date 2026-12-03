@@ -1,0 +1,277 @@
+/* Shared simulation, independent of rendering and browser timing. */
+(() => {
+  'use strict';
+
+  const BRANDS = [
+    { name: 'Bjorn Lunden', symbol: 'BL', wordmark: 'bjorn\nlunden', color: '#ef7822', towel: '#ffffff', ink: '#ef7822' },
+    { name: 'Exact', symbol: 'exact', wordmark: 'exact', color: '#df3c43', towel: '#df3c43', ink: '#ffffff' },
+    { name: 'AFAS', symbol: 'AFAS', wordmark: 'software', color: '#286ec6', towel: '#286ec6', ink: '#ffffff' },
+    { name: 'Moneybird', symbol: 'm', wordmark: 'moneybird', color: '#e4b52d', towel: '#f6d863', ink: '#664c10' },
+    { name: 'SnelStart', symbol: 'S', wordmark: 'snelstart', color: '#7c4ec4', towel: '#7c4ec4', ink: '#ffffff' },
+    { name: 'Visma', symbol: 'V', wordmark: 'visma', color: '#309b7c', towel: '#309b7c', ink: '#ffffff' }
+  ];
+  const BLOCK = { left: 315, top: 210, right: 885, bottom: 570 };
+  const CORNERS = [
+    { x: 305, y: 200 }, { x: 895, y: 200 },
+    { x: 895, y: 580 }, { x: 305, y: 580 }
+  ];
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function crossesPool(a, b) {
+    // Slab intersection avoids routes through the pool, including diagonal shortcuts.
+    let enter = 0;
+    let exit = 1;
+    for (const [axis, low, high] of [['x', BLOCK.left, BLOCK.right], ['y', BLOCK.top, BLOCK.bottom]]) {
+      const delta = b[axis] - a[axis];
+      if (Math.abs(delta) < 0.000001) {
+        if (a[axis] <= low || a[axis] >= high) return false;
+      } else {
+        const t1 = (low - a[axis]) / delta;
+        const t2 = (high - a[axis]) / delta;
+        enter = Math.max(enter, Math.min(t1, t2));
+        exit = Math.min(exit, Math.max(t1, t2));
+        if (enter >= exit) return false;
+      }
+    }
+    return enter < exit;
+  }
+
+  function route(start, end) {
+    const nodes = [start, ...CORNERS, end];
+    const costs = nodes.map(() => Infinity);
+    const previous = nodes.map(() => -1);
+    const visited = new Set();
+    costs[0] = 0;
+    for (let step = 0; step < nodes.length; step++) {
+      let current = -1;
+      nodes.forEach((node, i) => {
+        if (!visited.has(i) && (current === -1 || costs[i] < costs[current])) current = i;
+      });
+      if (current === -1 || costs[current] === Infinity) break;
+      visited.add(current);
+      if (current === nodes.length - 1) break;
+      nodes.forEach((node, i) => {
+        if (visited.has(i) || crossesPool(nodes[current], node)) return;
+        const cost = costs[current] + distance(nodes[current], node);
+        if (cost < costs[i]) {
+          costs[i] = cost;
+          previous[i] = current;
+        }
+      });
+    }
+    const path = [];
+    let index = nodes.length - 1;
+    if (previous[index] === -1) throw new Error('Geen veilige route over het zwembadterras.');
+    while (index !== 0) {
+      path.unshift({ x: nodes[index].x, y: nodes[index].y });
+      index = previous[index];
+    }
+    return path;
+  }
+
+  class PoolGame {
+    constructor(random = Math.random) {
+      this.random = random;
+      this.round = 1;
+      this.reset(false);
+    }
+
+    reset(autoStart) {
+      this.phase = autoStart ? 'playing' : 'ready';
+      this.breakfast = false;
+      this.time = 0;
+      this.staff = null;
+      this.throws = [];
+      this.finishTimer = 0;
+      this.beds = [];
+      const jitter = (amount) => (this.random() - .5) * amount;
+      const add = (x, y, angle, approach) => this.beds.push({
+        id: this.beds.length, x, y, angle, approach, owner: null
+      });
+      for (let i = 0; i < 11; i++) {
+        const x = 170 + i * 86 + jitter(20);
+        const y = 125 + jitter(28);
+        add(x, y, jitter(.2), { x, y: y + 58 });
+      }
+      for (let i = 0; i < 11; i++) {
+        const x = 170 + i * 86 + jitter(20);
+        const y = 655 + jitter(28);
+        add(x, y, Math.PI + jitter(.2), { x, y: y - 58 });
+      }
+      for (let i = 0; i < 6; i++) {
+        const x = 160 + jitter(24);
+        const y = 255 + i * 54 + jitter(6);
+        add(x, y, -Math.PI / 2 + jitter(.1), { x: x + 58, y });
+      }
+      for (let i = 0; i < 7; i++) {
+        const x = 1040 + jitter(24);
+        const y = 230 + i * 52 + jitter(6);
+        add(x, y, Math.PI / 2 + jitter(.1), { x: x - 58, y });
+      }
+      this.players = BRANDS.map((brand, id) => ({
+        id, brand, x: 180 + id * 90, y: 720, placed: 0,
+        target: null, path: [], wait: 1 + this.random() * 3,
+        speed: id === 0 ? 185 : 105 + this.random() * 30,
+        walking: false
+      }));
+      this.message = autoStart ? 'Nieuwe ronde! Alle spelers hebben weer zes handdoeken.' : 'Klaar voor de race? Druk op Start.';
+    }
+
+    get available() {
+      return this.beds.filter((bed) => bed.owner === null);
+    }
+
+    start() {
+      if (this.phase === 'lost') this.reset(false);
+      if (this.phase !== 'ready') return false;
+      this.phase = 'playing';
+      this.message = 'Kies een vrij ligbed. Jij bent oranje; jouw handdoek is wit met het oranje BL-woordmerk.';
+      return true;
+    }
+
+    select(id) {
+      const bed = this.beds[id];
+      const player = this.players[0];
+      if (this.phase !== 'playing' || player.placed === 6) return false;
+      if (!bed || bed.owner !== null) {
+        this.message = 'Dit ligbed is al geclaimd. Kies een vrij bed.';
+        return false;
+      }
+      player.target = id;
+      player.path = route(player, bed.approach);
+      this.message = `Je loopt naar ligbed ${id + 1}. Het is pas van jou als je aankomt!`;
+      return true;
+    }
+
+    goBreakfast() {
+      if (this.phase !== 'playing' || this.players[0].placed !== 6) return false;
+      this.phase = 'breakfast';
+      this.breakfast = true;
+      this.players[0].target = null;
+      this.players[0].path = route(this.players[0], { x: 75, y: 720 });
+      this.message = 'Lekker ontbijten! Zodra alle bedden vol zijn, komt de zwembadmedewerker.';
+      return true;
+    }
+
+    move(actor, dt) {
+      actor.walking = actor.path.length > 0;
+      let remaining = actor.speed * dt;
+      while (actor.path.length && remaining > 0) {
+        const next = actor.path[0];
+        const length = distance(actor, next);
+        if (length <= remaining) {
+          actor.x = next.x;
+          actor.y = next.y;
+          actor.path.shift();
+          remaining -= length;
+        } else {
+          actor.x += (next.x - actor.x) / length * remaining;
+          actor.y += (next.y - actor.y) / length * remaining;
+          remaining = 0;
+        }
+      }
+    }
+
+    update(dt) {
+      if (!Number.isFinite(dt) || dt < 0) throw new Error('Ongeldige tijdstap.');
+      if (this.phase === 'ready' || this.phase === 'lost') return;
+      this.time += dt;
+      if (this.phase === 'cleaning') {
+        this.clean(dt);
+        return;
+      }
+      for (const player of this.players) {
+        if (player.target !== null && this.beds[player.target].owner !== null) {
+          player.target = null;
+          player.path = [];
+          player.wait = .5 + this.random();
+          if (player.id === 0) this.message = 'Te laat! Een ander was eerder bij het ligbed. Kies een ander vrij bed.';
+        }
+        if (player.id !== 0 && player.target === null && player.placed < 6) {
+          player.wait -= dt;
+          if (player.wait <= 0 && this.available.length) {
+            const free = this.available;
+            const bed = free[Math.floor(this.random() * free.length)];
+            player.target = bed.id;
+            player.path = route(player, bed.approach);
+          }
+        }
+      }
+      // Resolve arrivals by travel time, not by player order, when a frame contains a race.
+      const arrivals = this.players.map((player) => {
+        let point = player;
+        let length = 0;
+        for (const next of player.path) {
+          length += distance(point, next);
+          point = next;
+        }
+        return { player, arrival: length / player.speed };
+      }).sort((a, b) => a.arrival - b.arrival);
+      for (const { player } of arrivals) {
+        this.move(player, dt);
+        if (player.target !== null && player.path.length === 0) {
+          const bed = this.beds[player.target];
+          if (bed.owner === null) {
+            bed.owner = player.id;
+            player.placed++;
+            if (player.id === 0) this.message = player.placed === 6
+              ? 'Zes handdoeken geplaatst! Je kunt nu met Breakfast naar het ontbijt.'
+              : `Ligbed ${bed.id + 1} is van jou! Kies je volgende bed (${player.placed}/6).`;
+          } else if (player.id === 0) {
+            this.message = 'Te laat! Een ander was eerder bij het ligbed. Kies een ander vrij bed.';
+          }
+          player.target = null;
+          player.wait = 1.5 + this.random() * 3;
+        }
+      }
+      if (this.available.length === 0) {
+        if (this.players[0].placed < 6) {
+          this.phase = 'lost';
+          this.players.forEach((player) => { player.walking = false; });
+          this.message = `Alle bedden zijn vol. Je hebt ${this.players[0].placed}/6 handdoeken geplaatst. Ronde verloren! Probeer opnieuw.`;
+        } else if (this.breakfast) {
+          this.phase = 'cleaning';
+          this.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
+          this.players.forEach((player) => { player.path = []; player.walking = false; });
+          this.message = 'Geen handdoekjes leggen! De zwembadmedewerker ruimt alle 35 bedden op.';
+        } else {
+          this.message = 'Alle bedden zijn vol en jouw zes handdoeken liggen klaar. Klik op Breakfast!';
+        }
+      }
+    }
+
+    clean(dt) {
+      this.throws.forEach((towel) => { towel.age += dt; });
+      const occupied = this.beds.filter((bed) => bed.owner !== null);
+      if (this.staff.target === null && occupied.length) {
+        occupied.sort((a, b) => distance(this.staff, a.approach) - distance(this.staff, b.approach));
+        this.staff.target = occupied[0].id;
+        this.staff.path = route(this.staff, occupied[0].approach);
+      }
+      this.move(this.staff, dt);
+      if (this.staff.target !== null && this.staff.path.length === 0) {
+        const bed = this.beds[this.staff.target];
+        this.throws.push({
+          x: bed.x, y: bed.y, endX: 390 + this.random() * 420,
+          endY: 280 + this.random() * 220, owner: bed.owner, age: 0
+        });
+        bed.owner = null;
+        this.staff.target = null;
+      }
+      if (!this.beds.some((bed) => bed.owner !== null) && this.throws.every((towel) => towel.age >= 1)) {
+        this.finishTimer += dt;
+        this.message = 'Plons! Alle handdoeken liggen in het zwembad. Een nieuwe ronde komt eraan...';
+        if (this.finishTimer >= 3) {
+          this.round++;
+          this.reset(true);
+        }
+      }
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { PoolGame, route, crossesPool, BRANDS };
+  } else {
+    window.PoolGame = PoolGame;
+  }
+})();

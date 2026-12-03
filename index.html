@@ -1,80 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Choose your spot by the pool.">
+  <meta name="description" content="De handdoekenrace: claim zes ligbedden voordat de andere vakantiegangers je voor zijn.">
   <meta name="theme-color" content="#f6f3eb">
-  <title>Poolside | Find your spot</title>
+  <title>Poolside | De handdoekenrace</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/custom.css">
   <link rel="icon" href="favicon.ico" sizes="any">
 </head>
 <body>
-  <div class="page">
+  <main class="page">
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="Poolside home">
-        <span class="brand-icon" aria-hidden="true">✳</span> POOLSIDE
-      </a>
-      <span class="header-note"><span aria-hidden="true">☀</span> A LITTLE PLACE IN THE SUN</span>
+      <a class="brand" href="index.html">POOL<span>SIDE</span></a>
+      <span class="header-note">35 LIGBEDDEN · 6 VAKANTIEGANGERS · 1 ZWEMBAD</span>
     </header>
-
-    <main>
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow"><span></span> YOUR DAY, YOUR WAY <span></span></p>
-        <h1 id="page-title">Find your place<br><em>in the sun.</em></h1>
-        <p class="intro-copy">Slow down, settle in, and make yourself at home.<br>Pick a lounger and we'll save your spot.</p>
-      </section>
-
-      <section class="pool-section" aria-labelledby="pool-heading">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">THE GOOD LIFE AWAITS</p>
-            <h2 id="pool-heading">The pool deck <span>✳</span></h2>
-          </div>
-          <div class="availability"><span></span> <strong id="available-count">12</strong> loungers available</div>
+    <section class="intro">
+      <p class="eyebrow">DE HANDDOEKENRACE</p>
+      <h1>De zon wacht niet.<br><em>Claim jouw plekje.</em></h1>
+      <p>Jij bent de oranje vakantieganger. Klik op een vrij ligbed en loop erheen.<br>Leg je zes handdoeken neer voordat de buren je voor zijn.</p>
+    </section>
+    <section class="game-panel" aria-label="Zwembadgame">
+      <div class="toolbar">
+        <div class="stats">
+          <span>Ronde <strong id="round">1</strong></span>
+          <span>Vrij <strong id="available">35 / 35</strong></span>
+          <span>Jouw handdoeken <strong id="towels">0 / 6</strong></span>
         </div>
-
-        <div class="deck">
-          <div class="deck-label"><span>THE SUNNY SIDE</span><span>✳</span><span>TAKE IT EASY</span></div>
-          <div class="loungers" aria-label="Loungers on the sunny side">
-            <button class="lounger" type="button" aria-label="Lounger 1" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">01</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 2" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">02</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 3" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">03</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 4" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">04</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 5" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">05</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 6" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">06</span></button>
-          </div>
-
-          <div class="pool" role="img" aria-label="A sparkling blue swimming pool">
-            <div class="pool-water">
-              <span class="pool-glint glint-one">✳</span>
-              <span class="pool-glint glint-two">✳</span>
-              <span class="pool-caption">DIVE INTO THE GOOD LIFE</span>
-              <span class="pool-glint glint-three">✳</span>
-            </div>
-          </div>
-
-          <div class="loungers loungers-bottom" aria-label="Loungers on the garden side">
-            <button class="lounger" type="button" aria-label="Lounger 7" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">07</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 8" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">08</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 9" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">09</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 10" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">10</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 11" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">11</span></button>
-            <button class="lounger" type="button" aria-label="Lounger 12" aria-pressed="false"><span class="chair"><span class="towel"></span></span><span class="lounger-number">12</span></button>
-          </div>
-          <div class="deck-label deck-label-bottom"><span>THE GARDEN SIDE</span><span>✳</span><span>STAY A WHILE</span></div>
+        <div class="controls">
+          <button id="start" type="button">Start</button>
+          <button id="breakfast" type="button" disabled>Breakfast</button>
         </div>
-
-        <div class="deck-footer">
-          <div class="legend"><span><i class="legend-dot available-dot"></i> Available</span><span><i class="legend-dot claimed-dot"></i> Your spot</span></div>
-          <p>Click a lounger to place your towel. Click again to remove it.</p>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Klaar voor de race? Druk op Start.</p>
+      <div class="scene-scroll">
+        <div id="scene" class="scene">
+          <canvas id="pool-canvas" width="1200" height="780" aria-hidden="true"></canvas>
+          <div id="beds" class="beds" role="group" aria-label="35 ligbedden; klik op een vrij bed om erheen te lopen"></div>
         </div>
-      </section>
-    </main>
-
-    <footer class="site-footer"><span>POOLSIDE CLUB <span aria-hidden="true">✳</span></span><span>MADE FOR SLOW DAYS</span></footer>
-  </div>
+      </div>
+      <div id="players" class="players" aria-label="Handdoeken per speler"></div>
+    </section>
+    <section class="instructions" aria-label="Spelregels">
+      <p><strong>01 / Klik &amp; loop</strong> Een klik reserveert niets. Wie het eerst aankomt, legt zijn handdoek neer. Ben je te laat? Kies een ander bed. Op een klein scherm: veeg het zwembad opzij om alle bedden te zien.</p>
+      <p><strong>02 / Tijd voor ontbijt</strong> Breakfast wordt beschikbaar zodra je zes handdoeken hebt geplaatst. De andere spelers gaan ondertussen door.</p>
+      <p><strong>03 / Geen handdoekjes leggen!</strong> Alle 35 bedden vol en jij bij het ontbijt? De medewerker gooit alle handdoeken in het zwembad. Daarna begint een nieuwe ronde.</p>
+    </section>
+    <footer>Een knipoog naar de strijd om het ligbed. Merknamen en gestileerde woordmerken zijn uitsluitend ter herkenning; geen samenwerking met deze merken.</footer>
+    <noscript>Schakel JavaScript in om de handdoekenrace te spelen.</noscript>
+  </main>
+  <script src="js/game.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
