@@ -9,11 +9,13 @@ A static browser game with no dependencies, build step or backend. Open `index.h
 - After placing their sixth towel, opponents automatically walk to their own seat in the Breakfast Bistro. The dining room has a buffet and set tables; the player overview shows who is heading to breakfast or dining.
 - Whoever arrives first wins the lounger. Choose another one if you are too late. Placed towels cannot be removed by players.
 - Adjacent beds (the immediately previous and next bed along the same side, excluding corners) cannot have towels from the same company. Each company may place at most two towels on each pool side. Both rules apply to all players, including at arrival; invalid targets are cancelled. Faded beds are ineligible for you, and clicking one explains why.
-- After placing six towels, click **Breakfast**. Once all 36 loungers are claimed and Breakfast has been used, a five-second countdown precedes the attendant's arrival. The attendant removes every towel and throws it into the pool. A new round starts automatically with a new layout.
-- There are 36 towels for 36 loungers. If the placement rules leave no legal moves for any player, everyone automatically heads to the dining room, even with fewer than six towels placed. After the same five-second pause, the attendant collects all placed towels (leaving empty beds alone), and a fresh round starts automatically. No retry is required.
+- After placing six towels, click **Breakfast**. Once all 36 loungers are claimed and Breakfast has been used, a five-second countdown precedes the poolmaster's arrival. The poolmaster removes every towel and throws it into the pool. A new round starts automatically with a new layout.
+- There are 36 towels for 36 loungers. If the placement rules leave no legal moves for any player, everyone automatically heads to the dining room, even with fewer than six towels placed. After the same five-second pause, the poolmaster collects all placed towels (leaving empty beds alone), and a fresh round starts automatically. No retry is required.
 - On small screens, scroll the pool horizontally. Loungers can also be reached using Tab and activated with Enter or Space.
 
 The pool illustration and animations are drawn locally using Canvas. All logos are bundled locally, including on carried, placed and thrown towels. The game waits for the logos to load and displays an error if an asset is unavailable. Game state lasts only while the page remains open.
+
+Once the last thrown towel lands in the pool, the poolmaster displays a speech balloon saying **Everything unclaimed!** for five seconds before the next round starts. This also applies to blocked rounds.
 
 ## Logo sources
 

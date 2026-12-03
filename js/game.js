@@ -176,7 +176,7 @@
       this.phase = 'breakfast';
       this.breakfast = true;
       this.headToDiningRoom(this.players[0]);
-      this.message = 'Enjoy breakfast! The pool attendant will arrive once every lounger is claimed.';
+      this.message = 'Enjoy breakfast! The poolmaster will arrive once every lounger is claimed.';
       return true;
     }
 
@@ -191,7 +191,7 @@
       this.cleanupDelay = 5;
       this.breakfast = true;
       this.players.filter((player) => !player.dining).forEach((player) => this.headToDiningRoom(player));
-      this.message = `${message} The attendant will collect the towels in 5 seconds.`;
+      this.message = `${message} The poolmaster will collect the towels in 5 seconds.`;
     }
 
     move(actor, dt) {
@@ -221,14 +221,22 @@
         this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
         return;
       }
+      if (this.phase === 'finished') {
+        this.finishTimer += dt;
+        if (this.finishTimer >= 5) {
+          this.round++;
+          this.reset(true);
+        }
+        return;
+      }
       if (this.phase === 'cleanup-wait') {
         this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
         this.cleanupDelay = Math.max(0, this.cleanupDelay - dt);
-        this.message = `The attendant will collect the towels in ${Math.ceil(this.cleanupDelay)} seconds.`;
+        this.message = `The poolmaster will collect the towels in ${Math.ceil(this.cleanupDelay)} seconds.`;
         if (this.cleanupDelay === 0) {
           this.phase = 'cleaning';
           this.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
-          this.message = `No reserving loungers with towels! The pool attendant is collecting ${this.beds.length - this.available.length} towels.`;
+          this.message = `No reserving loungers with towels! The poolmaster is collecting ${this.beds.length - this.available.length} towels.`;
         }
         return;
       }
@@ -319,12 +327,10 @@
         this.staff.target = null;
       }
       if (!this.beds.some((bed) => bed.owner !== null) && this.throws.every((towel) => towel.age >= 1)) {
-        this.finishTimer += dt;
-        this.message = 'Splash! All towels are in the pool. A new round is coming...';
-        if (this.finishTimer >= 3) {
-          this.round++;
-          this.reset(true);
-        }
+        this.phase = 'finished';
+        this.finishTimer = 0;
+        this.staff.walking = false;
+        this.message = 'Everything unclaimed!';
       }
     }
   }

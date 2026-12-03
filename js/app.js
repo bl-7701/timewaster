@@ -3,6 +3,8 @@
   const game = new window.PoolGame();
   const canvas = document.getElementById('pool-canvas');
   const ctx = canvas.getContext('2d');
+  const speechCanvas = document.getElementById('speech-canvas');
+  const speechCtx = speechCanvas.getContext('2d');
   const bedLayer = document.getElementById('beds');
   const playerPanel = document.getElementById('players');
   const start = document.getElementById('start');
@@ -13,7 +15,7 @@
   let layout = null;
   const logos = new Map();
 
-  if (!ctx) {
+  if (!ctx || !speechCtx) {
     status.textContent = 'This browser does not support Canvas. Open the game in a modern browser.';
     start.disabled = true;
     return;
@@ -313,7 +315,7 @@
     ctx.fillStyle = '#233d37';
     ctx.textAlign = 'center';
     ctx.font = 'bold 10px Arial';
-    if (!seated) ctx.fillText(staff ? 'ATTENDANT' : actor.id === 0 ? 'YOU' : actor.brand.name, 0, -24);
+    if (!seated) ctx.fillText(staff ? 'POOLMASTER' : actor.id === 0 ? 'YOU' : actor.brand.name, 0, -24);
     if (!staff && actor.id === 0) {
       ctx.strokeStyle = '#ef7822';
       ctx.lineWidth = 2;
@@ -342,6 +344,38 @@
     }
   }
 
+  function drawSpeechBalloon() {
+    const width = 380;
+    const height = 86;
+    const x = Math.max(10, Math.min(canvas.width - width - 10, game.staff.x - width / 2));
+    const y = Math.max(10, game.staff.y - 148);
+    speechCtx.save();
+    speechCtx.lineWidth = 4;
+    speechCtx.beginPath();
+    speechCtx.roundRect(x + 6, y + 8, width, height, 24);
+    speechCtx.fillStyle = '#233d3726';
+    speechCtx.fill();
+    speechCtx.beginPath();
+    speechCtx.roundRect(x, y, width, height, 24);
+    speechCtx.fillStyle = '#fffdf7';
+    speechCtx.fill();
+    speechCtx.strokeStyle = '#315b49';
+    speechCtx.stroke();
+    const tailX = Math.max(x + 30, Math.min(x + width - 30, game.staff.x));
+    speechCtx.beginPath();
+    speechCtx.moveTo(tailX - 14, y + height - 2);
+    speechCtx.lineTo(game.staff.x, game.staff.y - 22);
+    speechCtx.lineTo(tailX + 14, y + height - 2);
+    speechCtx.fill();
+    speechCtx.stroke();
+    speechCtx.fillStyle = '#233d37';
+    speechCtx.font = 'bold 28px Arial';
+    speechCtx.textAlign = 'center';
+    speechCtx.textBaseline = 'middle';
+    speechCtx.fillText(game.message, x + width / 2, y + height / 2);
+    speechCtx.restore();
+  }
+
   start.addEventListener('click', () => { game.start(); syncUI(); });
   breakfast.addEventListener('click', () => { game.goBreakfast(); syncUI(); });
   let lastTime = null;
@@ -367,6 +401,8 @@
     game.players.forEach((player) => drawActor(player));
     if (game.staff) drawActor(game.staff, true);
     drawThrows();
+    speechCtx.clearRect(0, 0, speechCanvas.width, speechCanvas.height);
+    if (game.phase === 'finished' && game.staff) drawSpeechBalloon();
     requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { lastTime = null; });
