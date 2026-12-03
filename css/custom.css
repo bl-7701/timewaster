@@ -26,4 +26,9 @@ main {
 main > label {
   background: lightgrey;
   border-radius: 5px;
+  padding-inline: 5px;
+  gap: 5px;
+  display: flex;
+  align-items: center;
+
 }
