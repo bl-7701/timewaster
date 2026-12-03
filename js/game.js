@@ -3,12 +3,12 @@
   'use strict';
 
   const BRANDS = [
-    { name: 'Bjorn Lunden', symbol: 'BL', wordmark: 'bjorn\nlunden', color: '#ef7822', towel: '#ffffff', ink: '#ef7822' },
-    { name: 'Exact', symbol: 'exact', wordmark: 'exact', color: '#df3c43', towel: '#df3c43', ink: '#ffffff' },
-    { name: 'AFAS', symbol: 'AFAS', wordmark: 'software', color: '#286ec6', towel: '#286ec6', ink: '#ffffff' },
-    { name: 'Moneybird', symbol: 'm', wordmark: 'moneybird', color: '#e4b52d', towel: '#f6d863', ink: '#664c10' },
-    { name: 'SnelStart', symbol: 'S', wordmark: 'snelstart', color: '#7c4ec4', towel: '#7c4ec4', ink: '#ffffff' },
-    { name: 'Visma', symbol: 'V', wordmark: 'visma', color: '#309b7c', towel: '#309b7c', ink: '#ffffff' }
+    { name: 'Bjorn Lunden', logo: 'img/logos/bjorn-lunden.svg', logoBackground: '#ffffff', color: '#ef7822', towel: '#ffffff', ink: '#ef7822' },
+    { name: 'Fortnox', logo: 'img/logos/fortnox.svg', logoBackground: '#124734', color: '#309b7c', towel: '#309b7c', ink: '#ffffff' },
+    { name: 'Visma', logo: 'img/logos/visma.svg', logoBackground: '#ffffff', color: '#e4b52d', towel: '#f6d863', ink: '#664c10' },
+    { name: 'Exact', logo: 'img/logos/exact.svg', logoBackground: '#ffffff', color: '#df3c43', towel: '#df3c43', ink: '#ffffff' },
+    { name: 'SnelStart', logo: 'img/logos/snelstart.svg', logoBackground: '#ffffff', color: '#7c4ec4', towel: '#7c4ec4', ink: '#ffffff' },
+    { name: 'AFAS', logo: 'img/logos/afas.png', logoBackground: '#ffffff', color: '#286ec6', towel: '#286ec6', ink: '#ffffff' }
   ];
   const BLOCK = { left: 315, top: 210, right: 885, bottom: 570 };
   const CORNERS = [
@@ -61,7 +61,7 @@
     }
     const path = [];
     let index = nodes.length - 1;
-    if (previous[index] === -1) throw new Error('Geen veilige route over het zwembadterras.');
+    if (previous[index] === -1) throw new Error('No safe route across the pool deck.');
     while (index !== 0) {
       path.unshift({ x: nodes[index].x, y: nodes[index].y });
       index = previous[index];
@@ -114,7 +114,7 @@
         speed: id === 0 ? 185 : 105 + this.random() * 30,
         walking: false
       }));
-      this.message = autoStart ? 'Nieuwe ronde! Alle spelers hebben weer zes handdoeken.' : 'Klaar voor de race? Druk op Start.';
+      this.message = autoStart ? 'New round! Every player has six fresh towels.' : 'Ready to race? Press Start.';
     }
 
     get available() {
@@ -125,7 +125,7 @@
       if (this.phase === 'lost') this.reset(false);
       if (this.phase !== 'ready') return false;
       this.phase = 'playing';
-      this.message = 'Kies een vrij ligbed. Jij bent oranje; jouw handdoek is wit met het oranje BL-woordmerk.';
+      this.message = 'Choose a free lounger. You are orange; your towel is white with the orange Bjorn Lunden logo.';
       return true;
     }
 
@@ -134,12 +134,12 @@
       const player = this.players[0];
       if (this.phase !== 'playing' || player.placed === 6) return false;
       if (!bed || bed.owner !== null) {
-        this.message = 'Dit ligbed is al geclaimd. Kies een vrij bed.';
+        this.message = 'This lounger is already claimed. Choose a free one.';
         return false;
       }
       player.target = id;
       player.path = route(player, bed.approach);
-      this.message = `Je loopt naar ligbed ${id + 1}. Het is pas van jou als je aankomt!`;
+      this.message = `You are walking to lounger ${id + 1}. It is only yours when you arrive!`;
       return true;
     }
 
@@ -149,7 +149,7 @@
       this.breakfast = true;
       this.players[0].target = null;
       this.players[0].path = route(this.players[0], { x: 75, y: 720 });
-      this.message = 'Lekker ontbijten! Zodra alle bedden vol zijn, komt de zwembadmedewerker.';
+      this.message = 'Enjoy breakfast! The pool attendant will arrive once every lounger is claimed.';
       return true;
     }
 
@@ -173,7 +173,7 @@
     }
 
     update(dt) {
-      if (!Number.isFinite(dt) || dt < 0) throw new Error('Ongeldige tijdstap.');
+      if (!Number.isFinite(dt) || dt < 0) throw new Error('Invalid time step.');
       if (this.phase === 'ready' || this.phase === 'lost') return;
       this.time += dt;
       if (this.phase === 'cleaning') {
@@ -185,7 +185,7 @@
           player.target = null;
           player.path = [];
           player.wait = .5 + this.random();
-          if (player.id === 0) this.message = 'Te laat! Een ander was eerder bij het ligbed. Kies een ander vrij bed.';
+          if (player.id === 0) this.message = 'Too late! Someone else reached the lounger first. Choose another free one.';
         }
         if (player.id !== 0 && player.target === null && player.placed < 6) {
           player.wait -= dt;
@@ -215,10 +215,10 @@
             bed.owner = player.id;
             player.placed++;
             if (player.id === 0) this.message = player.placed === 6
-              ? 'Zes handdoeken geplaatst! Je kunt nu met Breakfast naar het ontbijt.'
-              : `Ligbed ${bed.id + 1} is van jou! Kies je volgende bed (${player.placed}/6).`;
+              ? 'Six towels placed! Click Breakfast to head to breakfast.'
+              : `Lounger ${bed.id + 1} is yours! Choose your next one (${player.placed}/6).`;
           } else if (player.id === 0) {
-            this.message = 'Te laat! Een ander was eerder bij het ligbed. Kies een ander vrij bed.';
+            this.message = 'Too late! Someone else reached the lounger first. Choose another free one.';
           }
           player.target = null;
           player.wait = 1.5 + this.random() * 3;
@@ -228,14 +228,14 @@
         if (this.players[0].placed < 6) {
           this.phase = 'lost';
           this.players.forEach((player) => { player.walking = false; });
-          this.message = `Alle bedden zijn vol. Je hebt ${this.players[0].placed}/6 handdoeken geplaatst. Ronde verloren! Probeer opnieuw.`;
+          this.message = `All loungers are claimed. You placed ${this.players[0].placed}/6 towels. Round lost! Try again.`;
         } else if (this.breakfast) {
           this.phase = 'cleaning';
           this.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
           this.players.forEach((player) => { player.path = []; player.walking = false; });
-          this.message = 'Geen handdoekjes leggen! De zwembadmedewerker ruimt alle 35 bedden op.';
+          this.message = 'No reserving loungers with towels! The pool attendant is clearing all 35 loungers.';
         } else {
-          this.message = 'Alle bedden zijn vol en jouw zes handdoeken liggen klaar. Klik op Breakfast!';
+          this.message = 'All loungers are claimed and your six towels are in place. Click Breakfast!';
         }
       }
     }
@@ -260,7 +260,7 @@
       }
       if (!this.beds.some((bed) => bed.owner !== null) && this.throws.every((towel) => towel.age >= 1)) {
         this.finishTimer += dt;
-        this.message = 'Plons! Alle handdoeken liggen in het zwembad. Een nieuwe ronde komt eraan...';
+        this.message = 'Splash! All towels are in the pool. A new round is coming...';
         if (this.finishTimer >= 3) {
           this.round++;
           this.reset(true);

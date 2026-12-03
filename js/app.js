@@ -11,9 +11,10 @@
   let bedButtons = [];
   let cards = [];
   let layout = null;
+  const logos = new Map();
 
   if (!ctx) {
-    status.textContent = 'Deze browser ondersteunt geen Canvas. Open het spel in een moderne browser.';
+    status.textContent = 'This browser does not support Canvas. Open the game in a modern browser.';
     start.disabled = true;
     return;
   }
@@ -41,9 +42,11 @@
       const heading = document.createElement('strong');
       const swatch = document.createElement('span');
       swatch.className = 'swatch';
-      heading.append(swatch, `${player.brand.name}${player.id === 0 ? ' (jij)' : ''}`);
+      heading.append(swatch, `${player.brand.name}${player.id === 0 ? ' (you)' : ''}`);
+      const logo = createLogo(player.brand);
+      logo.className = 'player-logo';
       const count = document.createElement('span');
-      card.append(heading, count);
+      card.append(logo, heading, count);
       playerPanel.append(card);
       return count;
     });
@@ -56,16 +59,16 @@
     document.getElementById('towels').textContent = `${game.players[0].placed} / 6`;
     if (status.textContent !== game.message) status.textContent = game.message;
     start.disabled = !['ready', 'lost'].includes(game.phase);
-    start.textContent = game.phase === 'lost' ? 'Opnieuw proberen' : 'Start';
+    start.textContent = game.phase === 'lost' ? 'Try again' : 'Start';
     breakfast.disabled = game.phase !== 'playing' || game.players[0].placed !== 6;
-    breakfast.textContent = game.breakfast ? 'Aan het ontbijt' : 'Breakfast';
-    game.players.forEach((player, id) => { cards[id].textContent = `${player.placed} / 6 geplaatst`; });
+    breakfast.textContent = game.breakfast ? 'At breakfast' : 'Breakfast';
+    game.players.forEach((player, id) => { cards[id].textContent = `${player.placed} / 6 placed`; });
     game.beds.forEach((bed, id) => {
       const button = bedButtons[id];
       button.disabled = game.phase !== 'playing' || game.players[0].placed === 6 || bed.owner !== null;
       button.classList.toggle('target', game.players[0].target === id);
       const owner = bed.owner === null ? null : game.players[bed.owner].brand;
-      button.setAttribute('aria-label', `Ligbed ${id + 1}: ${owner ? `geclaimd door ${owner.name}` : 'vrij'}${game.players[0].target === id ? ', je loopt hierheen' : ''}`);
+      button.setAttribute('aria-label', `Lounger ${id + 1}: ${owner ? `claimed by ${owner.name}` : 'available'}${game.players[0].target === id ? ', you are walking here' : ''}`);
       if (button.dataset.owner !== String(bed.owner)) {
         button.dataset.owner = String(bed.owner);
         button.querySelector('.towel')?.remove();
@@ -74,17 +77,29 @@
           towel.className = 'towel';
           towel.style.setProperty('--towel', owner.towel);
           towel.style.setProperty('--ink', owner.ink);
-          const symbol = document.createElement('span');
-          symbol.className = 'towel-symbol';
-          symbol.textContent = owner.symbol;
-          const name = document.createElement('span');
-          name.className = 'towel-name';
-          name.textContent = owner.wordmark;
-          towel.append(symbol, name);
+          const logo = createLogo(owner);
+          logo.className = 'towel-logo';
+          towel.append(logo);
           button.append(towel);
         }
       }
     });
+  }
+
+  function createLogo(brand) {
+    const image = logos.get(brand.logo).cloneNode();
+    image.alt = `${brand.name} logo`;
+    image.style.backgroundColor = brand.logoBackground;
+    return image;
+  }
+
+  function drawLogo(brand, x, y, width, height) {
+    const image = logos.get(brand.logo);
+    const scale = Math.min((width - 4) / image.naturalWidth, (height - 4) / image.naturalHeight);
+    rounded(x, y, width, height, 2, brand.logoBackground);
+    const imageWidth = image.naturalWidth * scale;
+    const imageHeight = image.naturalHeight * scale;
+    ctx.drawImage(image, x + (width - imageWidth) / 2, y + (height - imageHeight) / 2, imageWidth, imageHeight);
   }
 
   function rounded(x, y, width, height, radius, fill, stroke) {
@@ -188,7 +203,7 @@
     ctx.font = 'italic 36px Georgia';
     ctx.fillText('La dolce vita', 600, 385);
     ctx.font = '10px Arial';
-    ctx.fillText('GEEN HANDDOEKJES LEGGEN', 600, 410);
+    ctx.fillText('NO TOWEL RESERVATIONS', 600, 410);
     // An inflatable ring and its shadow.
     ctx.lineWidth = 13;
     ctx.strokeStyle = '#126e8330';
@@ -245,11 +260,12 @@
     ctx.beginPath(); ctx.arc(0, -10, 8, Math.PI, Math.PI * 2); ctx.fill();
     if (!staff && actor.placed < 6) {
       rounded(7, 0, 10, 13, 2, actor.brand.towel, '#ad9273');
+      drawLogo(actor.brand, 7, 3, 10, 7);
     }
     ctx.fillStyle = '#233d37';
     ctx.textAlign = 'center';
     ctx.font = 'bold 10px Arial';
-    ctx.fillText(staff ? 'MEDEWERKER' : actor.id === 0 ? 'JIJ' : actor.brand.name, 0, -24);
+    ctx.fillText(staff ? 'ATTENDANT' : actor.id === 0 ? 'YOU' : actor.brand.name, 0, -24);
     if (!staff && actor.id === 0) {
       ctx.strokeStyle = '#ef7822';
       ctx.lineWidth = 2;
@@ -269,10 +285,7 @@
       ctx.rotate(progress < 1 ? progress * 5 : towel.owner * .7);
       ctx.globalAlpha = progress === 1 ? .8 : 1;
       rounded(-11, -17, 22, 34, 3, brand.towel, '#ffffff80');
-      ctx.fillStyle = brand.ink;
-      ctx.font = 'bold 7px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(brand.symbol, 0, 3);
+      drawLogo(brand, -10, -6, 20, 12);
       ctx.restore();
       if (towel.age >= 1 && towel.age < 1.7) {
         ctx.strokeStyle = `rgba(255,255,255,${1 - (towel.age - 1) / .7})`;
@@ -309,6 +322,19 @@
     requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { lastTime = null; });
-  syncUI();
-  requestAnimationFrame(frame);
+  start.disabled = true;
+  Promise.all(game.players.map(({ brand }) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => { logos.set(brand.logo, image); resolve(); };
+    image.onerror = () => reject(new Error(`Could not load the ${brand.name} logo (${brand.logo}).`));
+    image.src = brand.logo;
+  }))).then(() => {
+    syncUI();
+    requestAnimationFrame(frame);
+  }).catch((error) => {
+    console.error(error);
+    status.textContent = `${error.message} Reload the page to try again.`;
+    start.disabled = true;
+    breakfast.disabled = true;
+  });
 })();

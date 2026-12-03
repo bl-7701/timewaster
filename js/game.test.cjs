@@ -44,6 +44,11 @@ test('35 randomized non-overlapping beds, six players and distinct towel brands'
   assert.equal(new Set(BRANDS.map((brand) => brand.towel)).size, 6);
   assert.equal(BRANDS[0].towel, '#ffffff');
   assert.equal(BRANDS[0].ink, '#ef7822');
+  assert.deepEqual(BRANDS.slice(1).map((brand) => brand.name), ['Fortnox', 'Visma', 'Exact', 'SnelStart', 'AFAS']);
+  assert.equal(new Set(BRANDS.map((brand) => brand.logo)).size, 6);
+  for (const brand of BRANDS) {
+    assert.ok(require('node:fs').statSync(require('node:path').join(__dirname, '..', brand.logo)).size > 0);
+  }
   assert.notDeepEqual(first.beds, second.beds);
   for (let seed = 1; seed <= 50; seed++) {
     const game = new PoolGame(seededRandom(seed));
@@ -114,7 +119,7 @@ test('first arrival wins even if the rival is later in the player list', () => {
   assert.equal(bed.owner, 1);
   assert.equal(human.placed, 0);
   assert.equal(human.target, null);
-  assert.match(game.message, /Te laat/);
+  assert.match(game.message, /Too late/);
   assert.equal(game.select(1), true);
   assert.equal(game.select(0), false);
 });
@@ -129,7 +134,7 @@ test('a target claimed during the walk cancels the walk and requests another bed
   game.update(.05);
   assert.equal(game.players[0].target, null);
   assert.equal(game.players[0].path.length, 0);
-  assert.match(game.message, /Kies een ander/);
+  assert.match(game.message, /Choose another/);
 });
 
 test('five rivals autonomously walk, claim no more than six, and leave a losing round retryable', () => {
