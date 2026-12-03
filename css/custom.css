@@ -1,0 +1,21 @@
+body {
+  width: 100vw;
+}
+
+header {
+  position: fixed;
+  margin: auto;
+  background: beige;
+  border-radius: 10px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-gap: 5px;
+}
+
+main > label {
+  background: lightgrey;
+  border-radius: 5px;
+}
