@@ -78,13 +78,11 @@
     });
     game.beds.forEach((bed, id) => {
       const button = bedButtons[id];
-      button.disabled = game.phase !== 'playing' || game.players[0].placed === 6 || bed.owner !== null;
-      const reason = game.claimReason(game.players[0], bed);
-      button.classList.toggle('restricted', bed.owner === null && reason !== null && game.players[0].placed < 6);
-      button.title = reason || 'Click to walk to this lounger.';
+      button.disabled = game.phase !== 'playing' || game.players[0].placed === 6;
+      button.title = 'Click to walk to this lounger. Placement is checked on arrival.';
       button.classList.toggle('target', game.players[0].target === id);
       const owner = bed.owner === null ? null : game.players[bed.owner].brand;
-      button.setAttribute('aria-label', `Lounger ${id + 1}, ${bed.side} side: ${owner ? `claimed by ${owner.name}` : reason || 'available'}${game.players[0].target === id ? ', you are walking here' : ''}`);
+      button.setAttribute('aria-label', `Lounger ${id + 1}, ${bed.side} side: ${owner ? `claimed by ${owner.name}` : 'available'}${game.players[0].target === id ? ', you are walking here' : ''}`);
       if (button.dataset.owner !== String(bed.owner)) {
         button.dataset.owner = String(bed.owner);
         button.querySelector('.towel')?.remove();
@@ -389,6 +387,24 @@
     speechCtx.restore();
   }
 
+  function drawProhibition() {
+    const { x, y } = game.denial;
+    speechCtx.save();
+    speechCtx.translate(x, Math.max(30, y - 50));
+    speechCtx.beginPath();
+    speechCtx.arc(0, 0, 25, 0, Math.PI * 2);
+    speechCtx.fillStyle = '#fffdf7';
+    speechCtx.fill();
+    speechCtx.lineWidth = 6;
+    speechCtx.strokeStyle = '#d93636';
+    speechCtx.stroke();
+    speechCtx.beginPath();
+    speechCtx.moveTo(-17, 17);
+    speechCtx.lineTo(17, -17);
+    speechCtx.stroke();
+    speechCtx.restore();
+  }
+
   start.addEventListener('click', () => { game.start(); syncUI(); });
   breakfast.addEventListener('click', () => { game.goBreakfast(); syncUI(); });
   let lastTime = null;
@@ -415,6 +431,7 @@
     if (game.staff) drawActor(game.staff, true);
     drawThrows();
     speechCtx.clearRect(0, 0, speechCanvas.width, speechCanvas.height);
+    if (game.denial) drawProhibition();
     if (game.phase === 'finished' && game.staff) drawSpeechBalloon();
     requestAnimationFrame(frame);
   }

@@ -131,10 +131,14 @@ test('first arrival wins even if the rival is later in the player list', () => {
   assert.equal(human.target, null);
   assert.match(game.message, /Too late/);
   assert.equal(game.select(1), true);
-  assert.equal(game.select(0), false);
+  assert.equal(game.select(0), true);
+  assert.equal(game.denial, null);
+  advance(game, 20);
+  assert.equal(game.beds[0].owner, 1);
+  assert.ok(game.denial || game.message.includes('Too late'));
 });
 
-test('a target claimed during the walk cancels the walk and requests another bed', () => {
+test('a target claimed during the walk is rejected only after arrival', () => {
   const game = new PoolGame(seededRandom(6));
   game.start();
   isolate(game);
@@ -142,9 +146,13 @@ test('a target claimed during the walk cancels the walk and requests another bed
   game.beds[0].owner = 1;
   game.players[1].placed = 1;
   game.update(.05);
+  assert.equal(game.players[0].target, 0);
+  assert.equal(game.denial, null);
+  while (game.players[0].target !== null) game.update(.05);
   assert.equal(game.players[0].target, null);
   assert.equal(game.players[0].path.length, 0);
   assert.match(game.message, /Choose another/);
+  assert.ok(game.denial);
 });
 
 test('rivals obey placement rules, dine when finished, and a blocked round automatically clears and restarts', () => {
@@ -188,7 +196,7 @@ test('rivals obey placement rules, dine when finished, and a blocked round autom
   assert.equal(game.players[3].placed, 5);
   assert.equal(game.available.length, 1);
   assert.equal(game.start(), false);
-  game.update(4.5);
+  game.update(9.5);
   assert.equal(game.staff, null);
   assert.equal(game.throws.length, 0);
   game.update(.5);
@@ -211,7 +219,7 @@ test('rivals obey placement rules, dine when finished, and a blocked round autom
   assert.ok(game.players.every((player) => !player.dining));
 });
 
-test('full deck waits for Breakfast and exactly five seconds before collecting all 36 towels', () => {
+test('full deck waits for Breakfast and exactly ten seconds before collecting all 36 towels', () => {
   const game = new PoolGame(seededRandom(10));
   game.start();
   fillDeck(game);
@@ -221,7 +229,7 @@ test('full deck waits for Breakfast and exactly five seconds before collecting a
   game.goBreakfast();
   game.update(0);
   assert.equal(game.phase, 'cleanup-wait');
-  game.update(4.5);
+  game.update(9.5);
   assert.equal(game.phase, 'cleanup-wait');
   assert.equal(game.staff, null);
   assert.equal(game.throws.length, 0);
@@ -325,9 +333,14 @@ test('neighbours on the same side are forbidden, but corners are not adjacent', 
   isolate(game);
   game.beds[11].owner = 0;
   game.players[0].placed = 1;
-  assert.equal(game.select(10), false);
+  assert.equal(game.select(10), true);
+  assert.equal(game.denial, null);
+  while (game.players[0].target !== null) game.update(.05);
   assert.match(game.message, /Adjacent/);
+  assert.ok(game.denial);
+  assert.equal(game.beds[10].owner, null);
   assert.equal(game.select(12), true);
+  assert.equal(game.denial, null);
   assert.equal(game.claimReason(game.players[0], game.beds[9]), null);
 });
 
@@ -357,7 +370,30 @@ test('arrival rechecks adjacency and side limits when claims change during a wal
     assert.equal(game.beds[4].owner, null);
     assert.equal(human.target, null);
     assert.match(game.message, rule === 'adjacency' ? /Adjacent/ : /Only two/);
+    assert.ok(game.denial);
+    game.update(3);
+    assert.equal(game.denial, null);
   }
+});
+
+test('a bed already forbidden on selection is approached before showing the prohibition', () => {
+  const game = new PoolGame(seededRandom(26));
+  game.start();
+  isolate(game);
+  for (const id of [0, 2]) game.beds[id].owner = 0;
+  game.players[0].placed = 2;
+  assert.equal(game.select(4), true);
+  assert.equal(game.denial, null);
+  game.update(.05);
+  assert.equal(game.players[0].target, 4);
+  assert.equal(game.denial, null);
+  while (game.players[0].target !== null) game.update(.05);
+  assert.match(game.message, /Only two/);
+  assert.equal(game.players[0].placed, 2);
+  assert.equal(game.beds[4].owner, null);
+  assert.equal(game.denial.x, game.beds[4].x);
+  assert.equal(game.players[0].x, game.beds[4].approach.x);
+  assert.equal(game.players[0].y, game.beds[4].approach.y);
 });
 
 test('a legal full deck is achievable with six towels per company', () => {
