@@ -1,13 +1,16 @@
+body {
+  background: #eeeeee;
+}
 
 header {
-  position: fixed;
+  position: sticky;
+  top: 0;
   display: flex;
-  width: 90vw;
 }
 
 header h1 {
-  margin: auto;
-  background: lightblue;
+  margin-inline: auto;
+  background: ghostwhite;
   border-radius: 10px;
   padding: 10px;
   box-shadow: grey 5px 5px 5px;
