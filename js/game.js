@@ -3,7 +3,7 @@
   'use strict';
 
   const BRANDS = [
-    { name: 'Bjorn Lunden', logo: 'img/logos/bjorn-lunden.svg', logoBackground: '#ffffff', color: '#e4b52d', towel: '#f6d863', ink: '#ef7822' },
+    { name: 'Bjorn Lunden', logo: 'img/logos/bjorn-lunden.svg', logoBackground: '#ffffff', color: '#e4b52d', towel: '#ffffff', ink: '#ffbb00' },
     { name: 'Fortnox', logo: 'img/logos/fortnox.svg', logoBackground: '#124734', color: '#309b7c', towel: '#309b7c', ink: '#ffffff' },
     { name: 'Visma', logo: 'img/logos/visma.svg', logoBackground: '#ffffff', color: '#ef7822', towel: '#ffffff', ink: '#664c10' },
     { name: 'Exact', logo: 'img/logos/exact.svg', logoBackground: '#ffffff', color: '#df3c43', towel: '#df3c43', ink: '#ffffff' },
