@@ -5,13 +5,13 @@ A static browser game with no dependencies, build step or backend. Open `index.h
 ## How to play
 
 - Press **Start** and click a free lounger. Your character walks around the pool and only claims the lounger on arrival.
-- Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Each player has six towels. Yours are white with the orange Bjorn Lunden logo; each opponent has a distinct towel colour.
+- Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Your character is yellow and Visma's is orange. Each player has six towels. Yours are white with the orange Bjorn Lunden logo; each opponent has a distinct towel colour.
 - After placing their sixth towel, opponents automatically walk to their own seat in the Breakfast Bistro. The dining room has a buffet and set tables; the player overview shows who is heading to breakfast or dining.
 - Whoever arrives first wins the lounger. Choose another one if you are too late. Placed towels cannot be removed by players.
 - Adjacent beds (the immediately previous and next bed along the same side, excluding corners) cannot have towels from the same company. Each company may place at most two towels on each pool side. Both rules apply to all players, including at arrival; invalid targets are cancelled. Faded beds are ineligible for you, and clicking one explains why.
-- After placing six towels, click **Breakfast**. Once all 36 loungers are claimed and Breakfast has been used, a five-second countdown precedes the poolmaster's arrival. The poolmaster removes every towel and throws it into the pool. A new round starts automatically with a new layout.
+- After placing six towels, click the **Breakfast Bistro dining room** (or focus it with Tab and press Enter). Its yellow outline shows when breakfast is available. Once all 36 loungers are claimed and you have gone to breakfast, a five-second countdown precedes the poolmaster's arrival. The poolmaster removes every towel and throws it into the pool. A new round starts automatically with a new layout.
 - There are 36 towels for 36 loungers. If the placement rules leave no legal moves for any player, everyone automatically heads to the dining room, even with fewer than six towels placed. After the same five-second pause, the poolmaster collects all placed towels (leaving empty beds alone), and a fresh round starts automatically. No retry is required.
-- On small screens, scroll the pool horizontally. Loungers can also be reached using Tab and activated with Enter or Space.
+- The pool scales to the available width. Wide landscape screens put the header and player logos on the left, with rules and footer on the right, sizing the pool to the viewport height. Smaller screens use a stacked layout. Loungers can also be reached using Tab and activated with Enter or Space.
 
 The pool illustration and animations are drawn locally using Canvas. All logos are bundled locally, including on carried, placed and thrown towels. The game waits for the logos to load and displays an error if an asset is unavailable. Game state lasts only while the page remains open.
 

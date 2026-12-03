@@ -51,6 +51,8 @@ test('36 randomized non-overlapping beds, six players and distinct towel brands'
   assert.equal(new Set(BRANDS.map((brand) => brand.towel)).size, 6);
   assert.equal(BRANDS[0].towel, '#ffffff');
   assert.equal(BRANDS[0].ink, '#ef7822');
+  assert.equal(BRANDS[0].color, '#e4b52d');
+  assert.equal(BRANDS[2].color, '#ef7822');
   assert.deepEqual(BRANDS.slice(1).map((brand) => brand.name), ['Fortnox', 'Visma', 'Exact', 'SnelStart', 'AFAS']);
   assert.equal(new Set(BRANDS.map((brand) => brand.logo)).size, 6);
   for (const brand of BRANDS) {

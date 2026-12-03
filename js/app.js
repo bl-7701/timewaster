@@ -8,7 +8,12 @@
   const bedLayer = document.getElementById('beds');
   const playerPanel = document.getElementById('players');
   const start = document.getElementById('start');
-  const breakfast = document.getElementById('breakfast');
+  const breakfast = document.getElementById('dining-room');
+  const diningRoom = window.PoolDiningRoom;
+  breakfast.style.left = `${diningRoom.x / 12}%`;
+  breakfast.style.top = `${diningRoom.y / 7.8}%`;
+  breakfast.style.width = `${diningRoom.width / 12}%`;
+  breakfast.style.height = `${diningRoom.height / 7.8}%`;
   const status = document.getElementById('status');
   let bedButtons = [];
   let cards = [];
@@ -63,7 +68,11 @@
     start.disabled = !['ready', 'lost'].includes(game.phase);
     start.textContent = game.phase === 'lost' ? 'Try again' : 'Start';
     breakfast.disabled = game.phase !== 'playing' || game.players[0].placed !== 6;
-    breakfast.textContent = game.breakfast ? 'At breakfast' : 'Breakfast';
+    const diningLabel = game.breakfast ? 'You are at breakfast'
+      : game.players[0].placed === 6 ? 'Click the dining room to go to breakfast'
+        : 'Place all six towels before going to breakfast';
+    breakfast.title = diningLabel;
+    breakfast.setAttribute('aria-label', diningLabel);
     game.players.forEach((player, id) => {
       cards[id].textContent = `${player.placed} / 6 placed${player.dining ? player.path.length ? ' · To breakfast' : ' · Dining' : ''}`;
     });
@@ -317,7 +326,7 @@
     ctx.font = 'bold 10px Arial';
     if (!seated) ctx.fillText(staff ? 'POOLMASTER' : actor.id === 0 ? 'YOU' : actor.brand.name, 0, -24);
     if (!staff && actor.id === 0) {
-      ctx.strokeStyle = '#ef7822';
+      ctx.strokeStyle = actor.brand.color;
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(0, 9, 18, 9, 0, 0, Math.PI * 2); ctx.stroke();
     }
@@ -389,7 +398,7 @@
     drawScene();
     const target = game.players[0].target;
     if (target !== null) {
-      ctx.strokeStyle = '#ee782299';
+      ctx.strokeStyle = game.players[0].brand.color;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 7]);
       ctx.beginPath();
