@@ -1,12 +1,17 @@
-body {
-  width: 100vw;
-}
 
 header {
   position: fixed;
+  display: flex;
+  width: 90vw;
+}
+
+header h1 {
   margin: auto;
-  background: beige;
+  background: lightblue;
   border-radius: 10px;
+  padding: 10px;
+  box-shadow: grey 5px 5px 5px;
+
 }
 
 main {
