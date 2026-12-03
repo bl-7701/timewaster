@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { PoolGame, route, crossesPool, BRANDS } = require('./game.js');
+const { PoolGame, route, crossesPool, BRANDS, DINING_ROOM } = require('./game.js');
 
 function seededRandom(seed) {
   return () => {
@@ -41,6 +41,7 @@ test('35 randomized non-overlapping beds, six players and distinct towel brands'
   const second = new PoolGame(seededRandom(2));
   assert.equal(first.beds.length, 35);
   assert.equal(first.players.length, 6);
+  assert.ok(first.players.every((player) => player.x > DINING_ROOM.x + DINING_ROOM.width));
   assert.equal(new Set(BRANDS.map((brand) => brand.towel)).size, 6);
   assert.equal(BRANDS[0].towel, '#ffffff');
   assert.equal(BRANDS[0].ink, '#ef7822');
@@ -143,6 +144,13 @@ test('five rivals autonomously walk, claim no more than six, and leave a losing 
   advance(game, 250);
   assert.equal(game.available.length, 5);
   assert.ok(game.players.slice(1).every((player) => player.placed === 6));
+  for (const player of game.players.slice(1)) {
+    assert.equal(player.dining, true);
+    assert.equal(player.target, null);
+    assert.equal(player.path.length, 0);
+    assert.equal(player.x, DINING_ROOM.seats[player.id].x);
+    assert.equal(player.y, DINING_ROOM.seats[player.id].y);
+  }
   for (const bed of [...game.available]) {
     game.select(bed.id);
     advance(game, 15);
@@ -155,6 +163,7 @@ test('five rivals autonomously walk, claim no more than six, and leave a losing 
   assert.equal(game.phase, 'playing');
   assert.equal(game.available.length, 35);
   assert.ok(game.players.every((player) => player.placed === 0));
+  assert.ok(game.players.every((player) => !player.dining));
 });
 
 test('full deck waits for Breakfast; staff throws all 35 towels then starts a fresh round', () => {
@@ -196,4 +205,55 @@ test('AI keeps claiming while the human is at Breakfast', () => {
   advance(game, 10);
   assert.ok(game.players.slice(1).some((player) => player.placed > 0));
   assert.equal(game.phase, 'breakfast');
+});
+
+test('sixth rival claim routes to a unique dining seat, never claims again, and walks during cleanup', () => {
+  const game = new PoolGame(seededRandom(14));
+  game.start();
+  isolate(game);
+  const rival = game.players[1];
+  const bed = game.beds[5];
+  game.beds.slice(0, 5).forEach((item) => { item.owner = 1; });
+  Object.assign(rival, { placed: 5, x: bed.approach.x, y: bed.approach.y, target: bed.id, path: [] });
+  game.update(.05);
+  assert.equal(rival.placed, 6);
+  assert.equal(rival.dining, true);
+  assert.equal(rival.target, null);
+  assert.deepEqual(rival.path.at(-1), DINING_ROOM.seats[1]);
+  let previous = rival;
+  for (const point of rival.path) {
+    assert.equal(crossesPool(previous, point), false);
+    previous = point;
+  }
+  game.phase = 'cleaning';
+  game.beds.slice(6).forEach((item, index) => { item.owner = index < 6 ? 0 : 2 + Math.floor((index - 6) / 6); });
+  game.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
+  advance(game, 20);
+  assert.equal(rival.x, DINING_ROOM.seats[1].x);
+  assert.equal(rival.y, DINING_ROOM.seats[1].y);
+  assert.equal(rival.placed, 6);
+  assert.equal(rival.target, null);
+  assert.equal(new Set(DINING_ROOM.seats.map((seat) => `${seat.x},${seat.y}`)).size, 6);
+});
+
+test('human still needs Breakfast; diners finish walking after a loss', () => {
+  const game = new PoolGame(seededRandom(16));
+  game.start();
+  isolate(game);
+  game.players[0].placed = 6;
+  game.update(.05);
+  assert.equal(game.players[0].dining, false);
+  game.goBreakfast();
+  assert.equal(game.players[0].dining, true);
+  assert.deepEqual(game.players[0].path.at(-1), DINING_ROOM.seats[0]);
+  advance(game, 15);
+  assert.equal(game.players[0].x, DINING_ROOM.seats[0].x);
+  assert.equal(game.players[0].y, DINING_ROOM.seats[0].y);
+  game.headToDiningRoom(game.players[1]);
+  game.phase = 'lost';
+  advance(game, 15);
+  assert.equal(game.players[1].x, DINING_ROOM.seats[1].x);
+  assert.equal(game.players[1].y, DINING_ROOM.seats[1].y);
+  game.start();
+  assert.ok(game.players.every((player) => !player.dining));
 });

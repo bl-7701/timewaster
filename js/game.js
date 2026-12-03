@@ -15,6 +15,15 @@
     { x: 305, y: 200 }, { x: 895, y: 200 },
     { x: 895, y: 580 }, { x: 305, y: 580 }
   ];
+  const DINING_ROOM = {
+    x: 50, y: 702, width: 260, height: 73,
+    entrance: { x: 320, y: 742 },
+    seats: [
+      { x: 120, y: 733 }, { x: 120, y: 761 },
+      { x: 193, y: 733 }, { x: 193, y: 761 },
+      { x: 266, y: 733 }, { x: 266, y: 761 }
+    ]
+  };
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   function crossesPool(a, b) {
@@ -109,10 +118,10 @@
         add(x, y, Math.PI / 2 + jitter(.1), { x: x - 58, y });
       }
       this.players = BRANDS.map((brand, id) => ({
-        id, brand, x: 180 + id * 90, y: 720, placed: 0,
+        id, brand, x: 350 + id * 90, y: 720, placed: 0,
         target: null, path: [], wait: 1 + this.random() * 3,
         speed: id === 0 ? 185 : 105 + this.random() * 30,
-        walking: false
+        walking: false, dining: false
       }));
       this.message = autoStart ? 'New round! Every player has six fresh towels.' : 'Ready to race? Press Start.';
     }
@@ -147,10 +156,15 @@
       if (this.phase !== 'playing' || this.players[0].placed !== 6) return false;
       this.phase = 'breakfast';
       this.breakfast = true;
-      this.players[0].target = null;
-      this.players[0].path = route(this.players[0], { x: 75, y: 720 });
+      this.headToDiningRoom(this.players[0]);
       this.message = 'Enjoy breakfast! The pool attendant will arrive once every lounger is claimed.';
       return true;
+    }
+
+    headToDiningRoom(player) {
+      player.dining = true;
+      player.target = null;
+      player.path = [...route(player, DINING_ROOM.entrance), { ...DINING_ROOM.seats[player.id] }];
     }
 
     move(actor, dt) {
@@ -174,9 +188,14 @@
 
     update(dt) {
       if (!Number.isFinite(dt) || dt < 0) throw new Error('Invalid time step.');
-      if (this.phase === 'ready' || this.phase === 'lost') return;
+      if (this.phase === 'ready') return;
       this.time += dt;
+      if (this.phase === 'lost') {
+        this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
+        return;
+      }
       if (this.phase === 'cleaning') {
+        this.players.filter((player) => player.dining).forEach((player) => this.move(player, dt));
         this.clean(dt);
         return;
       }
@@ -222,17 +241,18 @@
           }
           player.target = null;
           player.wait = 1.5 + this.random() * 3;
+          if (player.id !== 0 && player.placed === 6) this.headToDiningRoom(player);
         }
       }
       if (this.available.length === 0) {
         if (this.players[0].placed < 6) {
           this.phase = 'lost';
-          this.players.forEach((player) => { player.walking = false; });
+          this.players.filter((player) => !player.dining).forEach((player) => { player.path = []; player.walking = false; });
           this.message = `All loungers are claimed. You placed ${this.players[0].placed}/6 towels. Round lost! Try again.`;
         } else if (this.breakfast) {
           this.phase = 'cleaning';
           this.staff = { x: 1120, y: 720, speed: 300, target: null, path: [], walking: false };
-          this.players.forEach((player) => { player.path = []; player.walking = false; });
+          this.players.filter((player) => !player.dining).forEach((player) => { player.path = []; player.walking = false; });
           this.message = 'No reserving loungers with towels! The pool attendant is clearing all 35 loungers.';
         } else {
           this.message = 'All loungers are claimed and your six towels are in place. Click Breakfast!';
@@ -270,8 +290,9 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { PoolGame, route, crossesPool, BRANDS };
+    module.exports = { PoolGame, route, crossesPool, BRANDS, DINING_ROOM };
   } else {
     window.PoolGame = PoolGame;
+    window.PoolDiningRoom = DINING_ROOM;
   }
 })();

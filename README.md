@@ -6,6 +6,7 @@ A static browser game with no dependencies, build step or backend. Open `index.h
 
 - Press **Start** and click a free lounger. Your character walks around the pool and only claims the lounger on arrival.
 - Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Each player has six towels. Yours are white with the orange Bjorn Lunden logo; each opponent has a distinct towel colour.
+- After placing their sixth towel, opponents automatically walk to their own seat in the Breakfast Bistro. The dining room has a buffet and set tables; the player overview shows who is heading to breakfast or dining.
 - Whoever arrives first wins the lounger. Choose another one if you are too late. Placed towels cannot be removed by players.
 - After placing six towels, click **Breakfast**. Once all 35 loungers are claimed, the attendant removes every towel and throws it into the pool. A new round starts automatically with a new layout.
 - There are 36 towels for 35 loungers. If all loungers are claimed before you place six towels, you lose the round and can **Try again**.

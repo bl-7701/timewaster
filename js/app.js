@@ -62,7 +62,9 @@
     start.textContent = game.phase === 'lost' ? 'Try again' : 'Start';
     breakfast.disabled = game.phase !== 'playing' || game.players[0].placed !== 6;
     breakfast.textContent = game.breakfast ? 'At breakfast' : 'Breakfast';
-    game.players.forEach((player, id) => { cards[id].textContent = `${player.placed} / 6 placed`; });
+    game.players.forEach((player, id) => {
+      cards[id].textContent = `${player.placed} / 6 placed${player.dining ? player.path.length ? ' · To breakfast' : ' · Dining' : ''}`;
+    });
     game.beds.forEach((bed, id) => {
       const button = bedButtons[id];
       button.disabled = game.phase !== 'playing' || game.players[0].placed === 6 || bed.owner !== null;
@@ -236,16 +238,59 @@
     ctx.textAlign = 'center';
     ctx.fillText('SUNNY SIDE', 330, 84);
     ctx.fillText('GARDEN SIDE', 890, 711);
-    rounded(45, 691, 90, 42, 9, '#fff7e4', '#c8b899');
-    ctx.font = 'bold 10px Arial';
-    ctx.fillText('BREAKFAST', 90, 709);
-    ctx.font = '10px Arial';
-    ctx.fillText('07:00 - 10:00', 90, 723);
+    drawDiningRoom();
+  }
+
+  function drawDiningRoom() {
+    const room = window.PoolDiningRoom;
+    rounded(room.x + 4, room.y + 4, room.width, room.height, 8, '#243b3730');
+    rounded(room.x, room.y, room.width, room.height, 8, '#c69466', '#a77a51');
+    rounded(room.x + 5, room.y + 5, room.width - 10, room.height - 10, 4, '#fbefd9');
+    ctx.strokeStyle = '#e4d4b8';
+    ctx.lineWidth = 1;
+    for (let x = room.x + 12; x < room.x + room.width - 5; x += 16) {
+      ctx.beginPath(); ctx.moveTo(x, room.y + 5); ctx.lineTo(x, room.y + room.height - 5); ctx.stroke();
+    }
+    rounded(56, 714, 28, 52, 3, '#9c7251');
+    rounded(59, 717, 22, 46, 2, '#e9d2ad');
+    for (const y of [726, 739, 752]) {
+      rounded(61, y - 4, 10, 8, 2, '#fffaf0');
+      rounded(63, y - 2, 6, 4, 2, y === 726 ? '#e8a949' : '#b9814c');
+      rounded(74, y - 3, 4, 6, 1, y === 739 ? '#6f4634' : '#edb853');
+    }
+    for (const x of [120, 193, 266]) {
+      rounded(x - 9, 725, 18, 14, 3, '#81a288');
+      rounded(x - 9, 754, 18, 14, 3, '#81a288');
+      rounded(x - 22, 739, 44, 15, 4, '#c6a178');
+      rounded(x - 20, 740, 40, 12, 3, '#fffaf0');
+      for (const plateX of [x - 10, x + 10]) {
+        ctx.fillStyle = '#e9e4d8';
+        ctx.beginPath(); ctx.arc(plateX, 746, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dba453';
+        ctx.beginPath(); ctx.arc(plateX, 746, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      rounded(x - 2, 742, 4, 6, 1, '#719575');
+    }
+    // A striped canopy, windows and an open entrance distinguish the restaurant from the deck.
+    for (let x = 55; x < 305; x += 10) rounded(x, 705, 10, 9, 1, x % 20 === 15 ? '#d8896c' : '#fff4dc');
+    rounded(147, 703, 100, 13, 3, '#315b49');
+    ctx.fillStyle = '#fff8e6';
+    ctx.font = 'bold 8px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('BREAKFAST BISTRO', 197, 712);
+    rounded(303, 728, 8, 27, 0, '#fbefd9');
+    for (const y of [722, 755]) rounded(49, y, 5, 12, 1, '#8ac2c4');
+    ctx.fillStyle = '#487e54';
+    for (const x of [93, 296]) {
+      ctx.beginPath(); ctx.arc(x, 722, 5, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   function drawActor(actor, staff = false) {
     ctx.save();
     ctx.translate(actor.x, actor.y);
+    const seated = !staff && actor.dining && actor.path.length === 0;
+    if (seated) ctx.scale(.65, .65);
     const bounce = actor.walking ? Math.sin(game.time * 15 + (actor.id || 0)) * 2 : 0;
     ctx.fillStyle = '#263e3730';
     ctx.beginPath(); ctx.ellipse(3, 10, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
@@ -265,7 +310,7 @@
     ctx.fillStyle = '#233d37';
     ctx.textAlign = 'center';
     ctx.font = 'bold 10px Arial';
-    ctx.fillText(staff ? 'ATTENDANT' : actor.id === 0 ? 'YOU' : actor.brand.name, 0, -24);
+    if (!seated) ctx.fillText(staff ? 'ATTENDANT' : actor.id === 0 ? 'YOU' : actor.brand.name, 0, -24);
     if (!staff && actor.id === 0) {
       ctx.strokeStyle = '#ef7822';
       ctx.lineWidth = 2;
