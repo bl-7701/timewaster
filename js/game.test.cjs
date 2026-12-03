@@ -49,7 +49,8 @@ test('36 randomized non-overlapping beds, six players and distinct towel brands'
   assert.equal(first.players.length, 6);
   assert.ok(first.players.every((player) => player.x > DINING_ROOM.x + DINING_ROOM.width));
   assert.equal(new Set(BRANDS.map((brand) => brand.towel)).size, 6);
-  assert.equal(BRANDS[0].towel, '#ffffff');
+  assert.equal(BRANDS[0].towel, '#f6d863');
+  assert.equal(BRANDS[2].towel, '#ffffff');
   assert.equal(BRANDS[0].ink, '#ef7822');
   assert.equal(BRANDS[0].color, '#e4b52d');
   assert.equal(BRANDS[2].color, '#ef7822');

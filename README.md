@@ -5,7 +5,7 @@ A static browser game with no dependencies, build step or backend. Open `index.h
 ## How to play
 
 - Press **Start** and click a free lounger. Your character walks around the pool and only claims the lounger on arrival.
-- Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Your character is yellow and Visma's is orange. Each player has six towels. Yours are white with the orange Bjorn Lunden logo; each opponent has a distinct towel colour.
+- Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Your character is yellow and Visma's is orange. Each player has six towels. Yours are yellow with an enlarged orange Bjorn Lunden bear logo, and Visma's towels are white; each opponent has a distinct towel colour.
 - After placing their sixth towel, opponents automatically walk to their own seat in the Breakfast Bistro. The dining room has a buffet and set tables; the player overview shows who is heading to breakfast or dining.
 - Whoever arrives first wins the lounger. Choose another one if you are too late. Placed towels cannot be removed by players.
 - Adjacent beds (the immediately previous and next bed along the same side, excluding corners) cannot have towels from the same company. Each company may place at most two towels on each pool side. Both rules apply to all players, including at arrival; invalid targets are cancelled. Faded beds are ineligible for you, and clicking one explains why.
@@ -30,7 +30,7 @@ Company names and logos belong to their respective owners. Their use identifies 
 | SnelStart | [Website logo](https://www.snelstart.nl/hubfs/2024/image/Logo.svg) | `img/logos/snelstart.svg` |
 | AFAS | [Website logo](https://www.afas.nl/cx/KPHeader/01dd6e50c61f20cb/afas%20logo%20website.png) | `img/logos/afas.png` |
 
-The Bjorn Lunden bear face is recoloured orange to match the requested white-and-orange towel; its white muzzle and black nose are preserved. The inline Visma and Exact vectors have explicit brand-red fills so they render independently of their websites' stylesheets. Logo proportions are preserved; white or dark-green backplates provide contrast on coloured towels.
+The Bjorn Lunden bear face is recoloured orange on a yellow towel; its white muzzle and black nose are preserved. Its logo is enlarged on placed, carried and thrown towels. The inline Visma and Exact vectors have explicit brand-red fills so they render independently of their websites' stylesheets. Logo proportions are preserved; white or dark-green backplates provide contrast on other companies' towels.
 
 ## GitHub Pages
 

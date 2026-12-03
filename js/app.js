@@ -95,6 +95,10 @@
           towel.style.setProperty('--ink', owner.ink);
           const logo = createLogo(owner);
           logo.className = 'towel-logo';
+          if (bed.owner === 0) {
+            logo.classList.add('towel-logo-bear');
+            logo.style.backgroundColor = owner.towel;
+          }
           towel.append(logo);
           button.append(towel);
         }
@@ -319,7 +323,7 @@
     ctx.beginPath(); ctx.arc(0, -10, 8, Math.PI, Math.PI * 2); ctx.fill();
     if (!staff && actor.placed < 6) {
       rounded(7, 0, 10, 13, 2, actor.brand.towel, '#ad9273');
-      drawLogo(actor.brand, 7, 3, 10, 7);
+      drawLogo(actor.brand, 7, actor.id === 0 ? 1 : 3, 10, actor.id === 0 ? 11 : 7);
     }
     ctx.fillStyle = '#233d37';
     ctx.textAlign = 'center';
@@ -344,7 +348,7 @@
       ctx.rotate(progress < 1 ? progress * 5 : towel.owner * .7);
       ctx.globalAlpha = progress === 1 ? .8 : 1;
       rounded(-11, -17, 22, 34, 3, brand.towel, '#ffffff80');
-      drawLogo(brand, -10, -6, 20, 12);
+      drawLogo(brand, -10, towel.owner === 0 ? -13 : -6, 20, towel.owner === 0 ? 26 : 12);
       ctx.restore();
       if (towel.age >= 1 && towel.age < 1.7) {
         ctx.strokeStyle = `rgba(255,255,255,${1 - (towel.age - 1) / .7})`;

@@ -3,9 +3,9 @@
   'use strict';
 
   const BRANDS = [
-    { name: 'Bjorn Lunden', logo: 'img/logos/bjorn-lunden.svg', logoBackground: '#ffffff', color: '#e4b52d', towel: '#ffffff', ink: '#ef7822' },
+    { name: 'Bjorn Lunden', logo: 'img/logos/bjorn-lunden.svg', logoBackground: '#ffffff', color: '#e4b52d', towel: '#f6d863', ink: '#ef7822' },
     { name: 'Fortnox', logo: 'img/logos/fortnox.svg', logoBackground: '#124734', color: '#309b7c', towel: '#309b7c', ink: '#ffffff' },
-    { name: 'Visma', logo: 'img/logos/visma.svg', logoBackground: '#ffffff', color: '#ef7822', towel: '#f6d863', ink: '#664c10' },
+    { name: 'Visma', logo: 'img/logos/visma.svg', logoBackground: '#ffffff', color: '#ef7822', towel: '#ffffff', ink: '#664c10' },
     { name: 'Exact', logo: 'img/logos/exact.svg', logoBackground: '#ffffff', color: '#df3c43', towel: '#df3c43', ink: '#ffffff' },
     { name: 'SnelStart', logo: 'img/logos/snelstart.svg', logoBackground: '#ffffff', color: '#7c4ec4', towel: '#7c4ec4', ink: '#ffffff' },
     { name: 'AFAS', logo: 'img/logos/afas.png', logoBackground: '#ffffff', color: '#286ec6', towel: '#286ec6', ink: '#ffffff' }
@@ -152,7 +152,7 @@
       if (this.phase === 'lost') this.reset(false);
       if (this.phase !== 'ready') return false;
       this.phase = 'playing';
-      this.message = 'Choose a free lounger. You are yellow; your towel is white with the orange Bjorn Lunden logo.';
+      this.message = 'Choose a free lounger. You are yellow; your towel is yellow with the orange Bjorn Lunden bear logo.';
       return true;
     }
 
