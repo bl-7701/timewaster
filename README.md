@@ -1,6 +1,6 @@
 # Poolside: the towel race
 
-A static browser game with no dependencies, build step or backend. Open `index.html` directly in a modern browser.
+A static browser game with no build step or backend. Serve the repository over HTTP (or deploy it to GitHub Pages) and open it in a modern browser with WebGL enabled. An internet connection is required to load the pinned Three.js renderer from cdnjs.
 
 ## Background music
 
@@ -18,7 +18,7 @@ The local `Wham - Club Tropicana.mp3` starts when **Start** is pressed and loops
 - There are 36 towels for 36 loungers. If the placement rules leave no legal moves for any player, everyone automatically heads to the dining room, even with fewer than six towels placed. After the same ten-second pause, the poolmaster collects all placed towels (leaving empty beds alone), and a fresh round starts automatically. No retry is required.
 - The pool scales to the available width. Wide landscape screens put the header and player logos on the left, with rules and footer on the right, sizing the pool to the viewport height. Smaller screens use a stacked layout. Loungers can also be reached using Tab and activated with Enter or Space.
 
-The pool illustration and animations are drawn locally using Canvas, including a shark fin circling the pool. All logos are bundled locally, including on carried, placed and thrown towels. The game waits for the logos to load and displays an error if an asset is unavailable. Game state lasts only while the page remains open.
+The poolside world is rendered in 3D with Three.js, including animated characters, loungers, umbrellas, palm trees, a Breakfast Bistro, and a shark swimming around the pool. All company logos are bundled locally and appear on carried, placed, and thrown towels. The game waits for the logos to load and displays an error if an asset is unavailable. Game state lasts only while the page remains open.
 
 **Time wasted**, beside your towel score, counts active game time from Start until your character reaches their dining-room seat, including the walk to breakfast. It freezes during cleanup once you are seated and resets when the next round automatically starts. Hidden browser tabs pause game time.
 

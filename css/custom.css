@@ -34,15 +34,13 @@ canvas, .beds { position: absolute; inset: 0; width: 100%; height: 100%; }
 #dining-room:not(:disabled) { cursor: pointer; outline: 3px solid #e4b52d; outline-offset: 2px; }
 #dining-room:not(:disabled):hover { background: #e4b52d26; }
 #dining-room:focus-visible { outline: 4px solid #e87523; }
-.bed { position: absolute; width: 3.5%; height: 8.2%; padding: 0; border: clamp(1px, .2vw, 3px) solid #b29570; border-radius: 5px; background: repeating-linear-gradient(0deg, #fff9e9 0, #fff9e9 8px, #e6dcc4 9px, #fff9e9 11px); box-shadow: 3px 4px 0 #755a3c26; cursor: pointer; transform: translate(-50%, -50%) rotate(var(--angle)); }
-.bed::before { content: ""; position: absolute; top: 26%; left: 0; right: 0; height: 3px; background: #b29570; }
+.bed { position: absolute; z-index: 1; width: 3.5%; height: 8.2%; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; cursor: pointer; transform: translate(-50%, -50%) rotate(var(--angle)); }
 .bed:disabled { cursor: default; }
-.bed:not(:disabled):hover { border-color: #ffbb00; box-shadow: 0 0 0 4px #cc9e2233; }
+.bed:not(:disabled):hover { border-color: #ffbb00; background: #ffbb0026; box-shadow: 0 0 0 4px #cc9e2233; }
 .bed.target { outline: 3px dashed #e4b52d; outline-offset: 5px; }
-.bed-number { position: absolute; bottom: -17px; left: 0; right: 0; font-size: 9px; font-weight: bold; color: #695c47; }
-.towel { position: absolute; inset: 6% 7%; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 2px; background: var(--towel); color: var(--ink); border-top: 4px double currentColor; border-bottom: 4px double currentColor; box-shadow: 1px 2px 3px #0002; }
-.towel-logo { width: 100%; height: 38%; padding: 2px; object-fit: contain; border-radius: 2px; }
-.towel-logo-bear { height: 76%; padding: 0; }
+#beds { z-index: 1; }
+#dining-room { z-index: 2; }
+#speech-canvas { z-index: 3; }
 .player-logo { display: block; width: 100%; max-width: 110px; height: 30px; margin-bottom: 8px; padding: 5px; object-fit: contain; border-radius: 4px; }
 .players { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 18px 22px; }
 .player-card { font-size: 11px; color: #68776c; }
@@ -81,7 +79,4 @@ footer { padding: 20px 0; border-top: 1px solid #deded3; color: #798578; font-si
   .status { padding-left: 14px; padding-right: 14px; }
   .players { grid-template-columns: repeat(3, 1fr); padding: 16px 14px; }
   .instructions { grid-template-columns: 1fr; gap: 15px; }
-  .bed-number { font-size: 6px; bottom: -10px; }
-  .towel { border-top-width: 2px; border-bottom-width: 2px; }
-  .towel-logo { padding: 0; }
 }
