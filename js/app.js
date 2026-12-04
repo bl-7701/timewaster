@@ -185,7 +185,69 @@
     ctx.restore();
   }
 
-  function drawScene() {
+  function drawSharkFin(time) {
+    const orbit = time * .38;
+    const radiusX = 190;
+    const radiusY = 112;
+    const x = 600 + Math.cos(orbit) * radiusX;
+    const y = 385 + Math.sin(orbit) * radiusY;
+    const angle = Math.atan2(Math.cos(orbit) * radiusY, -Math.sin(orbit) * radiusX);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalAlpha = .78;
+    ctx.fillStyle = '#397781';
+    ctx.strokeStyle = '#285a63';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-24, -2);
+    ctx.lineTo(-37, -11);
+    ctx.lineTo(-34, 0);
+    ctx.lineTo(-37, 11);
+    ctx.lineTo(-24, 3);
+    ctx.quadraticCurveTo(-7, 13, 14, 7);
+    ctx.lineTo(28, 0);
+    ctx.lineTo(14, -7);
+    ctx.quadraticCurveTo(-7, -13, -24, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-10, -8);
+    ctx.lineTo(-3, -25);
+    ctx.quadraticCurveTo(1, -28, 4, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-5, 9);
+    ctx.lineTo(2, 22);
+    ctx.lineTo(9, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(17, -2, 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#172f35';
+    ctx.fill();
+    ctx.strokeStyle = '#d1f0e9';
+    ctx.lineWidth = 1;
+    for (let gill = 0; gill < 3; gill++) {
+      ctx.beginPath();
+      ctx.moveTo(6 + gill * 3, -5);
+      ctx.lineTo(5 + gill * 3, -1);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#c3e4de';
+    ctx.beginPath();
+    ctx.moveTo(26, 2);
+    ctx.quadraticCurveTo(19, 6, 11, 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawScene(animationTime) {
     ctx.clearRect(0, 0, 1200, 780);
     ctx.fillStyle = '#789b68';
     ctx.fillRect(0, 0, 1200, 780);
@@ -220,6 +282,7 @@
     for (let x = 350; x < 860; x += 25) {
       ctx.beginPath(); ctx.moveTo(x, 235); ctx.lineTo(x, 535); ctx.stroke();
     }
+    drawSharkFin(animationTime);
     rounded(360, 337, 35, 95, 10, '#bce5d485');
     rounded(360, 348, 24, 73, 8, '#d6eee485');
     ctx.fillStyle = '#ffffffbd';
@@ -442,7 +505,7 @@
     game.update(dt);
     uiTimer += dt;
     if (uiTimer >= .08 || layout !== game.beds) { syncUI(); uiTimer = 0; }
-    drawScene();
+    drawScene(now / 1000);
     const target = game.players[0].target;
     if (target !== null) {
       ctx.strokeStyle = game.players[0].brand.color;
