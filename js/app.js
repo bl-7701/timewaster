@@ -389,8 +389,8 @@
     speechCtx.font = 'bold 28px Arial';
     speechCtx.textAlign = 'center';
     speechCtx.textBaseline = 'middle';
-    game.message.split('\n').forEach((line, i) => {
-      speechCtx.fillText(line, x + width / 2, y + (i + 1) * height / 3);
+    game.message.split('\n').forEach((line, i, { length }) => {
+      speechCtx.fillText(line, x + width / 2, y + (i + 1) * height / (length + 1));
     });
     speechCtx.restore();
   }
