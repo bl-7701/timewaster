@@ -2,6 +2,10 @@
 
 A static browser game with no dependencies, build step or backend. Open `index.html` directly in a modern browser.
 
+## Background music
+
+The local `Wham - Club Tropicana.mp3` starts when **Start** is pressed and loops continuously across rounds at 35% volume. Use the audio controls beside Start to pause, mute or adjust the volume. Playback errors appear separately from game messages. Ensure you have the necessary music rights before publishing the audio on GitHub Pages; it is not covered by the project's code licence.
+
 ## How to play
 
 - Press **Start** and click a free lounger. Your character walks around the pool and only claims the lounger on arrival.

@@ -8,6 +8,9 @@
   const bedLayer = document.getElementById('beds');
   const playerPanel = document.getElementById('players');
   const start = document.getElementById('start');
+  const music = document.getElementById('background-music');
+  const musicStatus = document.getElementById('music-status');
+  music.volume = .35;
   const breakfast = document.getElementById('dining-room');
   const diningRoom = window.PoolDiningRoom;
   breakfast.style.left = `${diningRoom.x / 12}%`;
@@ -405,7 +408,26 @@
     speechCtx.restore();
   }
 
-  start.addEventListener('click', () => { game.start(); syncUI(); });
+  function reportMusicError(message, error) {
+    console.error(message, error);
+    musicStatus.textContent = message;
+    musicStatus.hidden = false;
+  }
+  music.addEventListener('error', () => {
+    reportMusicError('Background music could not be loaded. Check that the MP3 file is available.', music.error);
+  }, true);
+  music.addEventListener('playing', () => {
+    musicStatus.hidden = true;
+    musicStatus.textContent = '';
+  });
+  start.addEventListener('click', () => {
+    if (game.start()) {
+      music.play().catch((error) => {
+        reportMusicError('Background music could not start. Use the audio controls to try again.', error);
+      });
+    }
+    syncUI();
+  });
   breakfast.addEventListener('click', () => { game.goBreakfast(); syncUI(); });
   let lastTime = null;
   let uiTimer = 0;

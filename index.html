@@ -33,8 +33,12 @@
         </div>
         <div class="controls">
           <button id="start" type="button">Start</button>
+          <audio id="background-music" controls loop preload="none" aria-label="Background music: Wham - Club Tropicana">
+            <source src="Wham%20-%20Club%20Tropicana.mp3" type="audio/mpeg">
+          </audio>
         </div>
       </div>
+      <p id="music-status" class="music-status" role="status" hidden></p>
       <p id="status" class="status" role="status" aria-live="polite">Loading company logos...</p>
       <div class="scene-scroll">
         <div id="scene" class="scene">
