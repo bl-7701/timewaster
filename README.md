@@ -11,6 +11,7 @@ The local `Wham - Club Tropicana.mp3` starts when **Start** is pressed and loops
 - Press **Start** and click a free lounger. Your character walks around the pool and only claims the lounger on arrival.
 - Five opponents claim random loungers: **Fortnox, Visma, Exact, SnelStart and AFAS**. Your character is yellow and Visma's is orange. Each player has six towels. Yours are yellow with an enlarged orange Bjorn Lunden bear logo, and Visma's towels are white; each opponent has a distinct towel colour.
 - After placing their sixth towel, opponents automatically walk to their own seat in the Breakfast Bistro. The dining room has a buffet and set tables; the player overview shows who is heading to breakfast or dining.
+- Each new round reduces all NPC decision waits by 10% of the previous round's duration (round 2: 90%, round 3: 81%). This applies to their initial wait, the wait after placing a towel and retries after losing a target. Walking speeds are unchanged.
 - Whoever arrives first wins the lounger. Choose another one if you are too late. Placed towels cannot be removed by players.
 - Adjacent beds (the immediately previous and next bed along the same side, excluding corners) cannot have towels from the same company. Each company may place at most two towels on each pool side. You walk to any selected bed, even if it is unusable or becomes claimed during the walk. Placement is checked on arrival: a refusal displays a prohibition icon for three seconds and an explanatory message, without spending a towel. Selecting another bed clears the icon. Opponents still choose only eligible beds.
 - After placing six towels, click the **Breakfast Bistro dining room** (or focus it with Tab and press Enter). Its yellow outline shows when breakfast is available. Once all 36 loungers are claimed and you have gone to breakfast, a ten-second countdown precedes the poolmaster's arrival. The poolmaster removes every towel and throws it into the pool. A new round starts automatically with a new layout.
@@ -18,6 +19,8 @@ The local `Wham - Club Tropicana.mp3` starts when **Start** is pressed and loops
 - The pool scales to the available width. Wide landscape screens put the header and player logos on the left, with rules and footer on the right, sizing the pool to the viewport height. Smaller screens use a stacked layout. Loungers can also be reached using Tab and activated with Enter or Space.
 
 The pool illustration and animations are drawn locally using Canvas. All logos are bundled locally, including on carried, placed and thrown towels. The game waits for the logos to load and displays an error if an asset is unavailable. Game state lasts only while the page remains open.
+
+**Time wasted**, beside your towel score, counts active game time from Start until your character reaches their dining-room seat, including the walk to breakfast. It freezes during cleanup once you are seated and resets when the next round automatically starts. Hidden browser tabs pause game time.
 
 Once the last thrown towel lands in the pool, the poolmaster displays a speech balloon saying **Everything unclaimed!** for five seconds before the next round starts. This also applies to blocked rounds.
 

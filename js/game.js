@@ -89,11 +89,14 @@
       this.phase = autoStart ? 'playing' : 'ready';
       this.breakfast = false;
       this.time = 0;
+      this.elapsedTime = 0;
+      this.timerRunning = autoStart;
       this.staff = null;
       this.throws = [];
       this.finishTimer = 0;
       this.cleanupDelay = 0;
       this.denial = null;
+      this.npcWaitMultiplier = .9 ** (this.round - 1);
       this.beds = [];
       const jitter = (amount) => (this.random() - .5) * amount;
       const add = (x, y, angle, approach, side) => this.beds.push({
@@ -121,7 +124,7 @@
       }
       this.players = BRANDS.map((brand, id) => ({
         id, brand, x: 350 + id * 90, y: 720, placed: 0,
-        target: null, path: [], wait: 1 + this.random() * 3,
+        target: null, path: [], wait: (1 + this.random() * 3) * (id === 0 ? 1 : this.npcWaitMultiplier),
         speed: id === 0 ? 185 : 105 + this.random() * 30,
         walking: false, dining: false
       }));
@@ -153,6 +156,7 @@
       if (this.phase === 'lost') this.reset(false);
       if (this.phase !== 'ready') return false;
       this.phase = 'playing';
+      this.timerRunning = true;
       this.message = 'Choose a free lounger. You are yellow; your towel is yellow with the orange Bjorn Lunden bear logo.';
       return true;
     }
@@ -217,6 +221,22 @@
     update(dt) {
       if (!Number.isFinite(dt) || dt < 0) throw new Error('Invalid time step.');
       if (this.phase === 'ready') return;
+      if (this.timerRunning) {
+        const player = this.players[0];
+        if (player.dining) {
+          let previous = player;
+          let remainingDistance = 0;
+          for (const point of player.path) {
+            remainingDistance += distance(previous, point);
+            previous = point;
+          }
+          const arrivalTime = remainingDistance / player.speed;
+          this.elapsedTime += Math.min(dt, arrivalTime);
+          if (arrivalTime <= dt) this.timerRunning = false;
+        } else {
+          this.elapsedTime += dt;
+        }
+      }
       this.time += dt;
       if (this.denial && this.time >= this.denial.until) this.denial = null;
       if (this.phase === 'lost') {
@@ -253,7 +273,7 @@
           const reason = this.claimReason(player, bed);
           player.target = null;
           player.path = [];
-          player.wait = .5 + this.random();
+          player.wait = (.5 + this.random()) * this.npcWaitMultiplier;
           if (player.id === 0) this.message = bed.owner !== null
             ? 'Too late! Someone else reached the lounger first. Choose another free one.' : reason;
         }
@@ -294,7 +314,7 @@
               ? 'Too late! Someone else reached the lounger first. Choose another free one.' : reason;
           }
           player.target = null;
-          player.wait = 1.5 + this.random() * 3;
+          player.wait = (1.5 + this.random() * 3) * (player.id === 0 ? 1 : this.npcWaitMultiplier);
           if (player.id !== 0 && player.placed === 6) this.headToDiningRoom(player);
         }
       }

@@ -407,3 +407,77 @@ test('a legal full deck is achievable with six towels per company', () => {
   assert.equal(game.available.length, 0);
   assert.ok(game.players.every((player) => player.placed === 6));
 });
+
+test('elapsed time starts with Start and stops exactly at the human dining seat', () => {
+  const game = new PoolGame(seededRandom(28));
+  game.update(10);
+  assert.equal(game.elapsedTime, 0);
+  assert.equal(game.timerRunning, false);
+  game.start();
+  isolate(game);
+  game.update(12);
+  assert.equal(game.elapsedTime, 12);
+  game.players[0].placed = 6;
+  game.goBreakfast();
+  assert.equal(game.timerRunning, true);
+  const player = game.players[0];
+  const seat = DINING_ROOM.seats[0];
+  player.x = seat.x + player.speed * .25;
+  player.y = seat.y;
+  player.path = [{ ...seat }];
+  game.update(1);
+  assert.equal(game.elapsedTime, 12.25);
+  assert.equal(game.timerRunning, false);
+  assert.equal(player.x, seat.x);
+  game.update(20);
+  assert.equal(game.elapsedTime, 12.25);
+  game.reset(true);
+  assert.equal(game.elapsedTime, 0);
+  assert.equal(game.timerRunning, true);
+  game.update(1);
+  assert.equal(game.elapsedTime, 1);
+});
+
+test('forced breakfast in a blocked round keeps the timer running until arrival', () => {
+  const game = new PoolGame(seededRandom(30));
+  game.start();
+  game.beginCleanup('No legal moves remain.');
+  game.update(.1);
+  assert.equal(game.timerRunning, true);
+  assert.equal(game.elapsedTime, .1);
+  advance(game, 10);
+  assert.equal(game.timerRunning, false);
+  const finalTime = game.elapsedTime;
+  game.update(1);
+  assert.equal(game.elapsedTime, finalTime);
+});
+
+test('NPC decision waits decrease cumulatively by 10% per round', () => {
+  for (const round of [1, 2, 3, 10]) {
+    const game = new PoolGame(() => .5);
+    game.round = round;
+    game.reset(true);
+    const multiplier = .9 ** (round - 1);
+    assert.equal(game.npcWaitMultiplier, multiplier);
+    assert.equal(game.players[0].wait, 2.5);
+    assert.ok(game.players.slice(1).every((player) => player.wait === 2.5 * multiplier));
+    const npc = game.players[1];
+    const bed = game.beds[0];
+    Object.assign(npc, { target: bed.id, path: [], x: bed.approach.x, y: bed.approach.y });
+    game.update(0);
+    assert.equal(npc.placed, 1);
+    assert.equal(npc.wait, 3 * multiplier);
+    npc.target = 1;
+    npc.path = route(npc, game.beds[1].approach);
+    game.beds[1].owner = 2;
+    game.update(0);
+    assert.equal(npc.target, null);
+    assert.equal(npc.wait, multiplier);
+    game.phase = 'finished';
+    game.finishTimer = 0;
+    game.update(5);
+    assert.equal(game.round, round + 1);
+    assert.equal(game.npcWaitMultiplier, .9 ** round);
+    assert.equal(game.players[1].wait, 2.5 * .9 ** round);
+  }
+});

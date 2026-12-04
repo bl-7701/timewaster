@@ -67,6 +67,9 @@
     document.getElementById('round').textContent = game.round;
     document.getElementById('available').textContent = `${game.available.length} / ${game.beds.length}`;
     document.getElementById('towels').textContent = `${game.players[0].placed} / 6`;
+    const elapsedSeconds = Math.floor(game.elapsedTime);
+    document.getElementById('elapsed-time').textContent =
+      `${String(Math.floor(elapsedSeconds / 60)).padStart(2, '0')}:${String(elapsedSeconds % 60).padStart(2, '0')}`;
     if (status.textContent !== game.message) status.textContent = game.message;
     start.disabled = !['ready', 'lost'].includes(game.phase);
     start.textContent = game.phase === 'lost' ? 'Try again' : 'Start';
