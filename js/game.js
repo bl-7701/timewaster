@@ -353,7 +353,7 @@
         this.phase = 'finished';
         this.finishTimer = 0;
         this.staff.walking = false;
-        this.message = 'Everything unclaimed!';
+        this.message = 'No lounger reservations allowed,\n everything unclaimed!';
       }
     }
   }

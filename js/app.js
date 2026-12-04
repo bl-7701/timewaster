@@ -362,8 +362,8 @@
   }
 
   function drawSpeechBalloon() {
-    const width = 380;
-    const height = 86;
+    const width = 490;
+    const height = 106;
     const x = Math.max(10, Math.min(canvas.width - width - 10, game.staff.x - width / 2));
     const y = Math.max(10, game.staff.y - 148);
     speechCtx.save();
@@ -389,7 +389,9 @@
     speechCtx.font = 'bold 28px Arial';
     speechCtx.textAlign = 'center';
     speechCtx.textBaseline = 'middle';
-    speechCtx.fillText(game.message, x + width / 2, y + height / 2);
+    game.message.split('\n').forEach((line, i) => {
+      speechCtx.fillText(line, x + width / 2, y + (i + 1) * height / 3);
+    });
     speechCtx.restore();
   }
 
