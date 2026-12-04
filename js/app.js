@@ -225,7 +225,7 @@
     ctx.fillStyle = '#ffffffbd';
     ctx.textAlign = 'center';
     ctx.font = 'italic 36px Georgia';
-    ctx.fillText('La dolce vita', 600, 385);
+    ctx.fillText('Club Tropicana', 600, 385);
     ctx.font = '10px Arial';
     ctx.fillText('NO TOWEL RESERVATIONS', 600, 410);
     // An inflatable ring and its shadow.
